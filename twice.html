@@ -67,8 +67,8 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}legend{font-size:17px;
 .en{font:400 14px/1.3 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;opacity:.85;margin-left:4px}
 .opts .ok{background:var(--hot);color:var(--onhot)}.opts .no{text-decoration:line-through;outline:3px solid var(--ink);outline-offset:-3px}.opts .dim{opacity:.5}
 form{display:grid;grid-template-columns:1fr auto;gap:8px}
-#word{font:600 20px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;color:inherit;background:var(--card);border:3px solid var(--hot);border-radius:22px;padding:10px 16px;min-height:56px;width:100%}
-#word::placeholder{color:inherit;opacity:.6;font-weight:400}
+#word,.field{font:600 20px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;color:inherit;background:var(--card);border:3px solid var(--hot);border-radius:22px;padding:10px 16px;min-height:56px;width:100%}
+#word::placeholder,.field::placeholder{color:inherit;opacity:.6;font-weight:400}
 form .big{padding:10px 20px}
 .reveal{background:var(--card);border-radius:24px;padding:16px 20px;display:grid;gap:4px}.reveal.slim{background:none;padding:0;text-align:center}.reveal b{font:400 26px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;overflow-wrap:anywhere}
 #keys{text-align:center;opacity:.8}@media(hover:none){#keys{display:none}}
@@ -76,6 +76,11 @@ form .big{padding:10px 20px}
 #miss{list-style:none;display:grid;max-height:40svh;overflow-y:auto}#miss li{padding:8px 2px;border-bottom:2px solid var(--card);display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#miss a{flex:none}
 @media(min-width:900px){body{grid-template:1fr/1fr 1fr}.stage{padding-bottom:90px}#mochi{width:min(34vw,46svh,400px)}main{align-content:center;padding:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#board{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+#board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:9px 16px}
+#board li>b{font:400 22px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;text-align:center}#board .who{display:grid;overflow-wrap:anywhere}#board .who span{font:400 19px/1.25 Jua,"Apple SD Gothic Neo",sans-serif}
+#board .pt{font:400 21px/1.2 Jua,"Apple SD Gothic Neo",sans-serif}#board .me{background:var(--hot);color:var(--onhot)}
+#mine{text-align:center;font-size:19px}
 </style>
 </head>
 <body>
@@ -124,6 +129,7 @@ form .big{padding:10px 20px}
     <fieldset><legend>난이도</legend><div class="seg" data-set="level"></div></fieldset>
     <button class="big" id="start">시작하기</button>
     <p id="best" class="jua" style="text-align:center"></p>
+    <button class="soft" id="toRank">하트 모드 순위 보기</button>
     <small>팬이 만든 비공식 게임이에요. 미리듣기 음원은 Apple Music에서 불러와요. 소리가 안 나면 휴대폰 무음 모드를 꺼 주세요.</small>
   </section>
 
@@ -144,10 +150,24 @@ form .big{padding:10px 20px}
     <h2 id="endTitle" tabindex="-1"></h2>
     <p class="jua" id="total"></p>
     <p id="endSub"></p>
+    <button class="big" id="post" hidden>순위에 올리기</button>
     <button class="big" id="again">한 판 더</button>
     <div class="two"><button class="soft" id="copy">결과 복사</button><button class="soft" id="toHome">처음으로</button></div>
     <h3 id="missTitle"></h3>
     <ul id="miss"></ul>
+  </section>
+
+  <section id="rank" hidden>
+    <h2 id="rankTitle" tabindex="-1">하트 모드 순위</h2>
+    <div class="seg" id="rankSeg" role="radiogroup" aria-label="난이도"><label><input type="radio" name="rl" id="rl-easy" value="easy"><span>보통</span></label><label><input type="radio" name="rl" id="rl-hard" value="hard"><span>어려움</span></label></div>
+    <p id="rankMsg" role="status"></p>
+    <form id="nameForm" autocomplete="off" hidden><input id="nick" class="field" maxlength="10" aria-label="닉네임" placeholder="닉네임 (10자까지)" enterkeyhint="done"><button class="big" id="nickGo">올리기</button></form>
+    <small id="nameTip" hidden>링크를 아는 사람은 순위를 볼 수 있으니 실명 말고 닉네임을 써 주세요.</small>
+    <ol id="board"></ol>
+    <p id="mine" class="jua" hidden></p>
+    <button class="big" id="rankPlay" hidden>하트 모드 하러 가기</button>
+    <button class="soft" id="rankRetry" hidden>다시 시도하기</button>
+    <div class="row"><button class="plain" id="rename" hidden>닉네임 바꾸기</button><button class="plain" id="rankBack">돌아가기</button></div>
   </section>
 </main>
 
@@ -509,7 +529,7 @@ const bestKey = r => [r.kind, r.kind === 'heart' ? HEARTS : r.n, r.level].join('
 const right = r => r.log.filter(l => l[1] > 0).length;
 const save = () => store.set('run', run);
 function show(v) {
-  view = v; for (const s of ['home', 'play', 'end']) $(s).hidden = s !== v;
+  view = v; for (const s of ['home', 'play', 'end', 'rank']) $(s).hidden = s !== v;
   $('time').hidden = v !== 'play'; if (v !== 'play') { $('hudL').textContent = $('hudR').textContent = ''; $('hearts').hidden = true; }
   if (v === 'home') drawHome(); scrollTo(0, 0);
 }
@@ -620,24 +640,111 @@ function settle(ok, btn) {
 }
 function appeal() {
   const c = run.cur, L = LEVEL[run.level], l = run.log.at(-1); if (!c?.done || l[1]) return;
-  l[1] = L.pts[c.step]; run.score += l[1]; if (run.kind === 'heart') run.hearts++;
+  l[1] = L.pts[c.step]; run.score += l[1]; run.fixed = (run.fixed || 0) + 1; if (run.kind === 'heart') run.hearts++;
   save(); hud(); face('yay'); $('ask').textContent = `정답으로 바꿨어요! ${l[1]}점`; $('hint').textContent = '몰라봐서 미안해요'; $('appeal').hidden = true; $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').focus({ preventScroll: true });
 }
 function finish(early) {
   stop(); turn++; buf = null; const r = run; store.del('run');
   if (!r.log.length) return show('home');
+  /* 전곡을 다 돌면 남은 하트 하나당 500점 */
+  const clear = r.kind === 'heart' && r.hearts > 0 && !early, bonus = clear ? r.hearts * 500 : 0; r.score += bonus;
   const got = right(r), all = store.get('best', {}), k = bestKey(r), old = all[k];
-  const counts = r.kind === 'heart' || !early, rec = counts && got > 0 && (!old || (r.kind === 'heart' ? got > old.right || got === old.right && r.score > old.score : r.score > old.score));
-  if (rec) { all[k] = { right: got, score: r.score }; store.set('best', all); }
-  show('end'); const p = got / r.log.length, clear = r.kind === 'heart' && r.hearts > 0 && !early;
+  const counts = r.kind === 'heart' || !early, rec = counts && got > 0 && (!old || r.score > old.score || r.score === old.score && got > old.right);
+  if (rec) { all[k] = { right: got, score: r.score, hearts: clear ? r.hearts : 0, clear, fixed: r.fixed || 0 }; store.set('best', all); }
+  show('end'); const p = got / r.log.length;
   face(p >= .5 || rec ? 'yay' : 'idle'); $('hint').textContent = rec ? '최고 기록이에요!' : '한 판 더 할까요?';
   $('endTitle').textContent = clear ? '올클리어! 전곡을 다 돌았어요' : r.kind === 'heart' ? `${got}곡 맞혔어요!` : p === 1 ? '전부 맞혔어요!' : p >= .7 ? '귀가 정말 밝네요!' : p >= .4 ? '꽤 잘 맞혔어요!' : '다음엔 더 들릴 거예요';
   $('total').textContent = r.score.toLocaleString() + '점';
-  $('endSub').textContent = `${modeName(r)}. ${r.log.length}곡 중 ${got}곡을 맞혔고, 그중 ${r.log.filter(l => l[1] === 100).length}곡은 1초 만에 맞혔어요.` + (early && r.kind === 'count' ? ' 중간에 그만둔 판은 최고 기록에 넣지 않아요.' : '');
+  $('endSub').textContent = `${modeName(r)}. ${r.log.length}곡 중 ${got}곡을 맞혔고, 그중 ${r.log.filter(l => l[1] === 100).length}곡은 1초 만에 맞혔어요.` + (bonus ? ` 남은 하트 ${r.hearts}개로 ${bonus.toLocaleString()}점을 더 받았어요!` : '') + (early && r.kind === 'count' ? ' 중간에 그만둔 판은 최고 기록에 넣지 않아요.' : '');
   const miss = r.log.filter(l => !l[1]); $('missTitle').textContent = miss.length ? `놓친 노래 ${miss.length}곡` : '놓친 노래가 없어요!';
   $('miss').replaceChildren(...miss.map(([id]) => { const li = document.createElement('li'), s = document.createElement('span'); label(s, BY.get(id)); li.append(s); const link = META.get(id)?.link; if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '듣기'; a.setAttribute('aria-label', BY.get(id).title + ' Apple Music에서 듣기'); li.append(a); } return li; }));
+  $('post').hidden = r.kind !== 'heart' || !all[k]; $('post').textContent = store.get('posted', {})[r.level] ? (posted(r.level) ? '순위 보기' : '새 기록 순위에 올리기') : '순위에 올리기';
   $('copy').textContent = '결과 복사'; $('endTitle').focus({ preventScroll: true });
 }
+
+/* ===== 순위표 (Firebase) =====
+   이 설정값은 공개돼도 되는 값이다. 기록은 Firestore 보안 규칙이 지킨다 */
+const GAME = 'twice', FB = 'https://www.gstatic.com/firebasejs/12.0.0/';
+const FB_CONFIG = { apiKey: 'AIzaSyDzxkRo0O0blS_obgBUGdHLk24Z-M04eKY', authDomain: 'mochi-snow.firebaseapp.com', projectId: 'mochi-snow', appId: '1:794370909916:web:d37b61df313e237056f619' };
+let fbJob = null, rk = { level: 'easy', back: 'home', turn: 0, rename: false };
+const firebase = () => fbJob ??= (async () => {
+  const [A, U, F] = await Promise.all(['app', 'auth', 'firestore-lite'].map(m => import(`${FB}firebase-${m}.js`)));
+  const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app), db = F.getFirestore(app);
+  await auth.authStateReady(); if (!auth.currentUser) await U.signInAnonymously(auth);
+  return { F, db, uid: auth.currentUser.uid };
+})().catch(e => { fbJob = null; throw e; });
+const heartBest = l => store.get('best', {})[`heart-${HEARTS}-${l}`];
+const rankOf = b => b.score * 1000 + b.right;
+const posted = l => { const b = heartBest(l), p = store.get('posted', {})[l]; return !!p && (!b || p >= rankOf(b)); };
+const joined = () => Object.keys(store.get('posted', {})).length > 0;
+function openRank(level, back, now) {
+  stop(); rk = { level, back, turn: rk.turn + 1, rename: false }; show('rank'); face('idle'); $('hint').textContent = '누가 제일 잘 맞혔을까요?';
+  $('rl-' + level).checked = true; $('nick').value = store.get('nick', ''); $('rankTitle').focus({ preventScroll: true });
+  if (now && joined() && !posted(level) && store.get('nick', '')) upload(); else drawRank();
+}
+function rankIdle(msg) { $('rankMsg').textContent = msg; $('board').replaceChildren(); for (const x of ['mine', 'rankPlay', 'rankRetry', 'rename', 'nameForm', 'nameTip']) $(x).hidden = true; }
+function askName(go) { $('nameForm').hidden = $('nameTip').hidden = false; $('nickGo').textContent = go; $('nickGo').disabled = false; }
+function drawRank() {
+  const b = heartBest(rk.level), any = joined(), n = b && b.score.toLocaleString() + '점';
+  if (!any) {
+    const other = !b && heartBest(rk.level === 'easy' ? 'hard' : 'easy');
+    rankIdle(b ? `내 최고 기록은 ${n}이에요. 순위에 올리면 다른 사람 순위도 볼 수 있어요.` : other ? '이 난이도 기록은 아직 없어요. 다른 난이도 기록을 먼저 올려도 순위가 열려요.' : '하트 모드를 한 판 하고 점수를 올리면 다른 사람 순위도 볼 수 있어요.');
+    if (b) askName('올리기'); else $('rankPlay').hidden = false; return;
+  }
+  loadRank();
+}
+function rankFail(e) {
+  const denied = /permission-denied/.test(e?.code || '');
+  rankIdle(denied ? '순위표가 이 기록을 받아 주지 않았어요. 게임을 새로고침하고 다시 해 봐요.' : '순위표에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); $('rankRetry').hidden = false; face('nope');
+}
+async function loadRank() {
+  const me = ++rk.turn, level = rk.level; rankIdle('순위를 불러오는 중이에요.');
+  try {
+    const { F, db, uid } = await firebase(), col = F.collection(db, 'games', GAME, level);
+    const [top, own] = await Promise.all([F.getDocs(F.query(col, F.orderBy('rank', 'desc'), F.limit(20))), F.getDoc(F.doc(col, uid))]);
+    if (me !== rk.turn) return;
+    const list = top.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.rank - a.rank || (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+    let place = list.findIndex(x => x.id === uid) + 1;
+    if (own.exists() && !place) { const c = await F.getCount(F.query(col, F.where('rank', '>', own.data().rank))); if (me !== rk.turn) return; place = c.data().count + 1; }
+    const seg = store.get('posted', {}); if (own.exists()) seg[level] = own.data().rank; else delete seg[level]; store.set('posted', seg);
+    rankIdle(list.length ? '' : '아직 아무도 없어요. 첫 번째로 올려 보세요!');
+    $('board').replaceChildren(...list.map((x, i) => {
+      const li = document.createElement('li'), el = (t, c, v) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = v; return e; }, who = el('div', 'who', '');
+      who.append(el('span', '', String(x.name)), el('small', '', [`${x.right}곡`, x.clear && `올클리어, 하트 ${x.hearts}개`, x.fixed && `정답 인정 ${x.fixed}번`].filter(Boolean).join(' · ')));
+      li.append(el('b', '', i + 1), who, el('span', 'pt', Number(x.score).toLocaleString())); if (x.id === uid) li.className = 'me'; return li;
+    }));
+    const b = heartBest(level);
+    if (own.exists()) { $('mine').hidden = false; $('mine').textContent = `나는 ${place}위예요!`; $('rename').hidden = false; face('yay'); }
+    if (b && !posted(level)) { $('rankMsg').textContent = `내 최고 기록 ${b.score.toLocaleString()}점을 아직 안 올렸어요.`; askName('올리기'); }
+    else if (!b && !own.exists()) $('rankPlay').hidden = false;
+  } catch (e) { if (me === rk.turn) { if (/permission-denied/.test(e?.code || '') && joined()) { store.del('posted'); drawRank(); } else rankFail(e); } }
+}
+async function upload() {
+  const name = $('nick').value.replace(/\s+/g, ' ').trim().slice(0, 10), b = heartBest(rk.level), me = ++rk.turn, level = rk.level, only = rk.rename;
+  if (!name) { $('rankMsg').textContent = '닉네임을 써 주세요.'; $('nick').focus(); return; }
+  store.set('nick', name); $('nick').value = name; $('nickGo').disabled = true; $('rankMsg').textContent = only ? '닉네임을 바꾸는 중이에요.' : '올리는 중이에요.';
+  try {
+    const { F, db, uid } = await firebase();
+    if (only) { for (const l of Object.keys(store.get('posted', {}))) await F.updateDoc(F.doc(db, 'games', GAME, l, uid), { name }); }
+    else {
+      const rank = rankOf(b);
+      await F.setDoc(F.doc(db, 'games', GAME, level, uid), { name, score: b.score, right: b.right, hearts: b.hearts || 0, clear: !!b.clear, fixed: Math.min(b.fixed || 0, b.right), rank, at: F.serverTimestamp() });
+      store.set('posted', { ...store.get('posted', {}), [level]: rank });
+    }
+    if (me !== rk.turn) return; rk.rename = false; loadRank();
+  } catch (e) {
+    if (me !== rk.turn) return;
+    /* 서버에 더 좋은 내 기록이 이미 있으면 거절되므로, 그 기록으로 맞춘다 */
+    if (/permission-denied/.test(e?.code || '') && !only) try { const { F, db, uid } = await firebase(), own = await F.getDoc(F.doc(db, 'games', GAME, level, uid)); if (own.exists()) { store.set('posted', { ...store.get('posted', {}), [level]: own.data().rank }); return loadRank(); } } catch {}
+    rankFail(e);
+  }
+}
+for (const l of ['easy', 'hard']) $('rl-' + l).onchange = () => { rk.level = l; rk.rename = false; rk.turn++; drawRank(); };
+$('nameForm').onsubmit = e => { e.preventDefault(); upload(); };
+$('rename').onclick = () => { rk.rename = true; $('rankMsg').textContent = '새 닉네임을 써 주세요.'; askName('바꾸기'); $('rename').hidden = true; $('nick').focus(); };
+$('rankRetry').onclick = drawRank;
+$('rankBack').onclick = () => { rk.turn++; if (rk.back === 'end') { show('end'); $('hint').textContent = '한 판 더 할까요?'; $('post').textContent = posted(run.level) ? '순위 보기' : '순위에 올리기'; } else show('home'); };
+$('rankPlay').onclick = () => { pref.kind = 'heart'; pref.level = rk.level; store.set('pref', pref); show('home'); };
 
 /* ===== 버튼과 키보드 ===== */
 $('start').onclick = start; $('resume').onclick = resume;
@@ -647,6 +754,7 @@ $('later').onclick = () => { stop(); turn++; if (run.cur?.done && over()) return
 $('quit').onclick = () => finish(!(run.cur?.done && over()));
 $('again').onclick = () => { for (const k in SETS) pref[k] = run[k]; start(); };
 $('toHome').onclick = () => show('home');
+$('toRank').onclick = () => openRank(pref.kind === 'heart' ? pref.level : 'easy', 'home'); $('post').onclick = () => openRank(run.level, 'end', true);
 $('form').onsubmit = e => { e.preventDefault(); submit(); };
 $('mochi').onclick = () => { if (view === 'play') listen(); else { const was = mood; nextFlavor(); face(was); } };
 $('copy').onclick = async () => {
