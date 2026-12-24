@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에스파 1초 듣고 맞히기</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:#151339;--hill:#373c8c;--bg:light-dark(#f4f3ff,#131129);--card:light-dark(#e3dfff,#2b2759);--ink:light-dark(#1f1a4d,#eeecff);--hot:light-dark(#5a39dd,#86f0d6);--onhot:light-dark(#fff,#10203a);--deep:light-dark(#3c21a8,#3a9f88)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto 1fr;word-break:keep-all}
+h1,h2,h3,button,legend,.jua{font-family:Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+h1,h2,h3,p,ul{margin:0;padding:0}h2:focus{outline:none}
+button{font-size:18px;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+a{color:var(--hot)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+small{font-size:14px}
+
+.stage{position:relative;background:var(--sky);color:var(--ink);overflow:hidden;display:grid;justify-items:center;align-content:center;padding:14px 16px 26px;isolation:isolate}
+.stage::after{content:"";position:absolute;z-index:-1;left:-20%;right:-20%;bottom:-170px;height:260px;border-radius:50%;background:var(--hill)}
+.hud{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;min-height:34px}
+#hearts{display:flex;gap:4px}#hearts svg{width:28px;height:28px;fill:var(--heart,var(--hot));transition:transform .3s,opacity .3s}
+#hearts svg.off{fill:none;stroke:var(--ink);stroke-width:2;opacity:.45;transform:scale(.8)}
+#mochi{width:min(56vw,29svh,260px);padding:0;border-radius:45%;transition:transform .12s}
+#mochi:active{transform:scale(1.05,.9)}
+#mochi svg{display:block;width:100%;overflow:visible}
+.body{transform-origin:110px 205px;animation:breathe 3.2s ease-in-out infinite}
+.sing .body{animation:bounce .42s ease-in-out infinite}.yay .body{animation:jump .5s ease-in-out 3}.nope .body{animation:shake .12s linear 5}
+@keyframes breathe{50%{transform:scale(1.02,.975)}}
+@keyframes bounce{50%{transform:scale(1.07,.9)}}
+@keyframes jump{40%{transform:translateY(-22px) scale(.95,1.06)}85%{transform:scale(1.08,.9)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.f,.t{display:none}.idle .f-idle,.sing .f-sing,.yay .f-yay,.nope .f-nope{display:block}
+.beanie{--h:#2fb7a5;--p:#8df0dc;--k:#2fb7a5}.beanie .t-beanie{display:block}
+.santa{--h:#d9468f;--p:#ff9fd2;--k:#d9468f}.santa .t-santa{display:block}
+.tophat{--h:#6b45d8;--p:#b9a1ff;--k:#6b45d8}.tophat .t-tophat{display:block}
+.bow{--h:#3a7be0;--p:#9cc8ff;--k:#3a7be0}.bow .t-bow{display:block}
+.flake{--h:#8a55d6;--p:#ffb3e6;--k:#28a9c9}.flake .t-flake{display:block}
+.note{opacity:0}.sing .note{animation:float 1.3s ease-out infinite}.sing .n2{animation-delay:.4s}.sing .n3{animation-delay:.8s}
+@keyframes float{0%{opacity:0;transform:translateY(16px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+#hint{font-size:19px;text-align:center;margin-top:6px;min-height:30px}
+.time{display:grid;grid-template-columns:1fr 1fr 2fr 4fr;gap:5px;width:min(100%,360px);margin-top:6px}
+.time i{height:14px;border-radius:9px;background:var(--bg);opacity:.4;overflow:hidden}.time i.open{opacity:1}
+.time b{display:block;height:100%;width:0;background:var(--hot);border-radius:9px}
+
+main{padding:22px 18px 30px;display:grid;align-content:start;justify-items:center}
+main>section{width:100%;max-width:520px;display:grid;gap:14px}
+h1{font-size:clamp(32px,9vw,48px);line-height:1.05}h2{font-size:27px;line-height:1.15}h3{font-size:20px}
+.big{background:var(--hot);color:var(--onhot);border-radius:24px;padding:14px 20px;font-size:21px;box-shadow:0 6px 0 var(--deep);transition:transform .1s,box-shadow .1s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--deep)}.big:disabled{opacity:.45;cursor:default}
+.soft{background:var(--card);border-radius:22px;padding:10px 16px}
+.plain{text-decoration:underline;text-underline-offset:4px;padding:0 10px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}legend{font-size:17px;padding:0;margin-bottom:6px}
+.seg{display:flex;background:var(--card);border-radius:22px;padding:4px}
+.seg label{position:relative;flex:1;text-align:center;padding:8px 4px;border-radius:18px;cursor:pointer;line-height:1.25;display:grid;align-content:center;min-height:44px}
+.seg span{font:400 18px/1.25 Jua,"Apple SD Gothic Neo",sans-serif}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:checked){background:var(--hot);color:var(--onhot)}.seg label:has(:focus-visible){outline:3px solid var(--ink)}
+#resume{display:grid;gap:2px;text-align:left;background:var(--card);border-radius:24px;padding:14px 20px}#resume b{font-weight:400;font-size:21px}#resume span{font:15px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
+
+.opts{display:grid;gap:9px}
+.opts button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--card);border-radius:22px;padding:10px 18px;font-size:20px;min-height:54px;overflow-wrap:anywhere;transition:transform .1s}
+.opts button:not(:disabled):active{transform:scale(.97)}.opts button:disabled{cursor:default}
+.en{font:400 14px/1.3 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;opacity:.85;margin-left:4px}
+.opts .ok{background:var(--hot);color:var(--onhot)}.opts .no{text-decoration:line-through;outline:3px solid var(--ink);outline-offset:-3px}.opts .dim{opacity:.5}
+form{display:grid;grid-template-columns:1fr auto;gap:8px}
+#word{font:600 20px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;color:inherit;background:var(--card);border:3px solid var(--hot);border-radius:22px;padding:10px 16px;min-height:56px;width:100%}
+#word::placeholder{color:inherit;opacity:.6;font-weight:400}
+form .big{padding:10px 20px}
+.reveal{background:var(--card);border-radius:24px;padding:16px 20px;display:grid;gap:4px}.reveal.slim{background:none;padding:0;text-align:center}.reveal b{font:400 26px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;overflow-wrap:anywhere}
+#keys{text-align:center;opacity:.8}@media(hover:none){#keys{display:none}}
+#total{font-size:clamp(60px,17vw,92px);line-height:1;color:var(--hot)}
+#miss{list-style:none;display:grid;max-height:40svh;overflow-y:auto}#miss li{padding:8px 2px;border-bottom:2px solid var(--card);display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#miss a{flex:none}
+@media(min-width:900px){body{grid-template:1fr/1fr 1fr}.stage{padding-bottom:90px}#mochi{width:min(34vw,46svh,400px)}main{align-content:center;padding:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 무대는 낮·밤 테마와 상관없이 늘 오로라가 뜬 밤 */
+.stage{--ink:#f3f2ff;--hot:#86f0d6;--heart:#ff9fdc}
+.time i{background:#7f86e0}.stage .time i{opacity:.45}.stage .time i.open{opacity:1}
+.aurora{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;z-index:-1;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(18px,110vh)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+</style>
+</head>
+<body>
+<section class="stage" aria-label="눈사람">
+  <svg class="aurora" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="a1" x2="0" y2="1"><stop stop-color="#5af5cf" stop-opacity="0"/><stop offset=".7" stop-color="#5af5cf" stop-opacity=".75"/><stop offset="1" stop-color="#5af5cf" stop-opacity="0"/></linearGradient><linearGradient id="a2" x2="0" y2="1"><stop stop-color="#a87bff" stop-opacity="0"/><stop offset=".65" stop-color="#a87bff" stop-opacity=".85"/><stop offset="1" stop-color="#6b8dff" stop-opacity="0"/></linearGradient><linearGradient id="a3" x2="0" y2="1"><stop stop-color="#ff86d3" stop-opacity="0"/><stop offset=".7" stop-color="#ff86d3" stop-opacity=".6"/><stop offset="1" stop-color="#ff86d3" stop-opacity="0"/></linearGradient><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs><g filter="url(#soft)"><path fill="url(#a2)" d="M-20 70C60 20 120 90 200 50S340 10 420 60V210C340 150 280 220 200 180S60 150-20 210z"/><path fill="url(#a1)" d="M-20 100C50 60 100 140 180 110S320 90 420 130V230C330 190 260 250 180 215S50 190-20 230z"/><path fill="url(#a3)" d="M40 160C170 10 260 100 420 40V160C300 200 200 130 40 160z"/></g></svg>
+  <div class="snow" aria-hidden="true"><i style="left:31%;width:6px;height:6px;animation-duration:10s;animation-delay:-12s"></i><i style="left:62%;width:5px;height:5px;animation-duration:10s;animation-delay:-2s"></i><i style="left:3%;width:8px;height:8px;animation-duration:17s;animation-delay:-9s"></i><i style="left:98%;width:4px;height:4px;animation-duration:12s;animation-delay:-16s"></i><i style="left:69%;width:6px;height:6px;animation-duration:13s;animation-delay:-5s"></i><i style="left:14%;width:6px;height:6px;animation-duration:12s;animation-delay:-0s"></i><i style="left:83%;width:6px;height:6px;animation-duration:13s;animation-delay:-6s"></i><i style="left:22%;width:6px;height:6px;animation-duration:13s;animation-delay:-20s"></i><i style="left:94%;width:6px;height:6px;animation-duration:10s;animation-delay:-19s"></i><i style="left:44%;width:8px;height:8px;animation-duration:17s;animation-delay:-7s"></i><i style="left:23%;width:5px;height:5px;animation-duration:16s;animation-delay:-8s"></i><i style="left:12%;width:6px;height:6px;animation-duration:9s;animation-delay:-9s"></i><i style="left:74%;width:6px;height:6px;animation-duration:17s;animation-delay:-6s"></i><i style="left:53%;width:8px;height:8px;animation-duration:18s;animation-delay:-9s"></i><i style="left:56%;width:8px;height:8px;animation-duration:11s;animation-delay:-7s"></i><i style="left:40%;width:6px;height:6px;animation-duration:9s;animation-delay:-2s"></i><i style="left:6%;width:8px;height:8px;animation-duration:19s;animation-delay:-8s"></i><i style="left:67%;width:8px;height:8px;animation-duration:20s;animation-delay:-10s"></i></div>
+  <div class="hud jua"><span id="hudL"></span><span id="hearts" role="img" hidden></span><span id="hudR"></span></div>
+  <button id="mochi" class="idle" aria-label="노래 듣기">
+    <svg viewBox="0 0 220 215" aria-hidden="true">
+      <g fill="#86f0d6"><path class="note" d="M4 62v-30l20-6v28a8 7 0 1 1-5-6v-13l-10 3v24a8 7 0 1 1-5-6z"/><path class="note n2" fill="#ff9fdc" d="M200 52v-32h5c2 9 14 10 9 22-1-7-5-9-9-9v19a8 7 0 1 1-5-6z"/><path class="note n3" fill="#c3aeff" d="M178 22v-26h4c2 8 12 9 8 19-1-6-5-8-8-8v15a7 6 0 1 1-4-5z"/></g>
+      <ellipse cx="110" cy="205" rx="74" ry="8" fill="#0d0b2b" opacity=".4"/>
+      <g class="body">
+        <g fill="none" stroke="#8a6248" stroke-width="6" stroke-linecap="round"><path d="M54 160L30 142M166 160l24-18"/></g>
+        <circle cx="27" cy="139" r="11" fill="var(--p)"/><circle cx="193" cy="139" r="11" fill="var(--p)"/>
+        <ellipse cx="110" cy="165" rx="63" ry="40" fill="#fff"/>
+        <path d="M49 175c14 14 38 19 61 19s48-6 61-20c-5 21-28 31-61 31s-56-10-61-30z" fill="#cfd6ff"/>
+        <circle cx="110" cy="166" r="4.500" fill="var(--k)"/><circle cx="110" cy="183" r="4.500" fill="var(--k)"/>
+        <circle cx="110" cy="90" r="56" fill="#fff"/>
+        <path d="M58 110c10 20 32 28 52 28s42-8 52-28c-4 24-26 36-52 36s-48-12-52-36z" fill="#dbe0ff"/>
+        <path d="M68 134q42 24 84 0 7 7 4 15-46 24-92 0-3-8 4-15z" fill="var(--k)"/><path d="M130 148l19-6q9 18 7 36-10 5-19 2 1-17-7-32z" fill="var(--k)"/><path d="M138 170q9 2 18-1" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>
+        <g class="t t-beanie"><path d="M62 62C64 28 86 14 110 14s46 14 48 48q-48-18-96 0z" fill="#5fdcc8"/><path d="M59 66q51-22 102 0" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="110" cy="11" r="11" fill="#fff"/></g>
+        <path d="M54 92C52 50 78 28 110 28s58 22 56 64" fill="none" stroke="var(--h)" stroke-width="11" stroke-linecap="round"/>
+        <g class="t t-santa"><path d="M68 48C78 14 112 2 144 10q21 5 25 27-10 3-16 13-42-16-85-2z" fill="#ff6fb1"/><path d="M68 48q42-18 86 2" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="168" cy="38" r="10" fill="#fff"/></g>
+        <g class="t t-tophat"><rect x="86" y="0" width="48" height="32" rx="6" fill="#3a2a86"/><rect x="86" y="20" width="48" height="9" fill="#86f0d6"/><rect x="72" y="28" width="76" height="9" rx="4.500" fill="#3a2a86"/></g>
+        <g class="t t-bow"><path d="M110 28C96 8 76 6 74 20s14 24 36 12zM110 28c14-20 34-22 36-8s-14 24-36 12z" fill="#6fb0ff"/><circle cx="110" cy="28" r="9" fill="#d5e8ff"/></g>
+        <g class="t t-flake" stroke="#a8f3ff" stroke-width="5" stroke-linecap="round"><path d="M146 22v36M130 31l32 18M130 49l32-18"/></g>
+        <rect x="38" y="74" width="30" height="48" rx="15" fill="var(--p)"/><rect x="152" y="74" width="30" height="48" rx="15" fill="var(--p)"/>
+        <rect x="45" y="83" width="7" height="22" rx="3.500" fill="#fff" opacity=".55"/><rect x="159" y="83" width="7" height="22" rx="3.500" fill="#fff" opacity=".55"/>
+        <ellipse cx="82" cy="107" rx="10" ry="6.500" fill="#ffb3d9"/><ellipse cx="138" cy="107" rx="10" ry="6.500" fill="#ffb3d9"/>
+        <path d="M104 97q6-4 12 0 2 5-6 9-8-4-6-9z" fill="#ff9d4d"/>
+        <g fill="none" stroke="#2a2360" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round">
+          <g class="f f-idle"><path d="M102 113q8 8 16 0"/><g fill="#2a2360" stroke="none"><ellipse cx="91" cy="91" rx="6.500" ry="8"/><ellipse cx="129" cy="91" rx="6.500" ry="8"/><g fill="#fff"><circle cx="93.500" cy="88" r="2.500"/><circle cx="131.500" cy="88" r="2.500"/></g></g></g>
+          <g class="f f-sing"><path d="M84 93q7-9 14 0M122 93q7-9 14 0"/><ellipse cx="110" cy="119" rx="8" ry="9" fill="#2a2360" stroke="none"/><ellipse cx="110" cy="124" rx="5" ry="3" fill="#ff9fdc" stroke="none"/></g>
+          <g class="f f-yay"><path d="M84 93q7-10 14 0M122 93q7-10 14 0"/><path d="M98 111h24q-2 15-12 15t-12-15z" fill="#e0488f"/></g>
+          <g class="f f-nope"><path d="M85 85l12 7-12 7M135 85l-12 7 12 7M99 118q4-6 8 0t8 0 6 0"/><path d="M150 62q9 13 0 17q-9-4 0-17z" fill="#8fd0f2" stroke="none"/></g>
+        </g>
+      </g>
+    </svg>
+  </button>
+  <p id="hint" class="jua"></p>
+  <div class="time" id="time" hidden><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+</section>
+
+<main>
+  <section id="home">
+    <h1>1초 듣고 맞히기</h1>
+    <p>에스파 노래 <span id="count"></span>곡 중에서 랜덤으로 나와요. 빨리 맞힐수록 점수가 높아요.</p>
+    <button id="resume" hidden><b>이어하기</b><span id="resumeSub"></span></button>
+    <fieldset><legend>모드</legend><div class="seg" data-set="kind"></div></fieldset>
+    <fieldset id="nBox"><legend>곡 수</legend><div class="seg" data-set="n"></div></fieldset>
+    <fieldset><legend>난이도</legend><div class="seg" data-set="level"></div></fieldset>
+    <button class="big" id="start">시작하기</button>
+    <p id="best" class="jua" style="text-align:center"></p>
+    <small>팬이 만든 비공식 게임이에요. 미리듣기 음원은 Apple Music에서 불러와요. 소리가 안 나면 휴대폰 무음 모드를 꺼 주세요.</small>
+  </section>
+
+  <section id="play" hidden>
+    <h2 id="ask" tabindex="-1" aria-live="polite"></h2>
+    <div class="opts" id="opts"></div>
+    <form id="form" autocomplete="off"><input id="word" aria-label="노래 제목" placeholder="영어나 한글로 제목 쓰기" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="big">확인</button></form>
+    <div class="reveal" id="reveal" hidden><small id="rLabel">정답</small><b id="rTitle"></b><a id="rLink" target="_blank" rel="noopener noreferrer">Apple Music에서 듣기</a></div>
+    <button class="big" id="next" hidden></button>
+    <button class="soft" id="appeal" hidden>맞게 썼는데 틀렸대요</button>
+    <button class="soft" id="more"></button>
+    <button class="big" id="retry" hidden>다시 시도하기</button>
+    <div class="row"><button class="plain" id="giveup">모르겠어요</button><button class="plain" id="later">나중에 이어하기</button><button class="plain" id="quit">그만하기</button></div>
+    <small id="keys"></small>
+  </section>
+
+  <section id="end" hidden>
+    <h2 id="endTitle" tabindex="-1"></h2>
+    <p class="jua" id="total"></p>
+    <p id="endSub"></p>
+    <button class="big" id="again">한 판 더</button>
+    <div class="two"><button class="soft" id="copy">결과 복사</button><button class="soft" id="toHome">처음으로</button></div>
+    <h3 id="missTitle"></h3>
+    <ul id="miss"></ul>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ===== 곡 목록 =====
+   한 줄에 한 곡: 한국 애플뮤직 곡 번호|제목|영어 제목(제목이 한글일 때)|정답으로 인정할 다른 표기(쉼표로 구분) */
+const SONG_TEXT = `
+1540251305|Black Mamba||블랙맘바
+1551572759|Forever|약속|포에버,forever 약속
+1567326688|Next Level||넥스트레벨,넥레
+1587844524|aenergy||애너지,에너지,아이너지,energy
+1587844525|Savage||새비지,세비지,쌔비지
+1587844526|I'll Make You Cry||아일메이크유크라이,ill make u cry
+1587844527|YEPPI YEPPI||예삐예삐,예피예피,yeppi
+1587844528|ICONIC||아이코닉
+1587844529|자각몽|Lucid Dream|루시드드림
+1600008461|Dreams Come True||드림스컴트루,드림즈컴트루
+1890586339|도깨비불|Illusion|일루션,일루전
+1890586341|Life's Too Short||라이프스투숏,라이프이즈투숏,라이프투숏
+1890586338|Girls||걸스,걸즈
+1890586340|Lingo||링고
+1890586342|ICU|쉬어가도 돼|아이씨유,i see you
+1659173768|Beautiful Christmas||뷰티풀크리스마스,뷰티풀크리스마쓰
+1890393510|Welcome To MY World||웰컴투마이월드
+1890393512|Salty & Sweet||솔티앤스윗,솔티앤스위트
+1890393513|Thirsty||써스티,떨스티,서스티
+1890393514|I'm Unhappy||아임언해피
+1890393515|'Til We Meet Again||틸위밋어게인,틸위미트어게인,until we meet again,till we meet again
+1890393511|Spicy||스파이시
+1705490757|Better Things||베터띵스,베러띵스,베터씽즈,베터띵즈
+1703219661|We Go||위고
+1710335426|ZOOM ZOOM||줌줌
+1890395460|Drama||드라마
+1890395461|Trick or Trick||트릭오어트릭
+1890395462|Don't Blink||돈트블링크,돈블링크
+1890395463|Hot Air Balloon||핫에어벌룬,핫에어발룬
+1890395464|YOLO||욜로
+1890395465|You||유
+1720475019|Jingle Bell Rock||징글벨락,징글벨록
+1725110791|시대유감|Regret of the Times|리그렛오브더타임즈
+1735338675|Die Trying||다이트라잉
+1745285219|Supernova||슈퍼노바,수퍼노바
+1745285228|Armageddon||아마겟돈,아마게돈
+1745285230|Set The Tone||셋더톤
+1745285231|Mine||마인
+1745285233|Licorice||리코리스,리커리쉬
+1745285480|BAHAMA||바하마
+1745285492|Long Chat (#♥)||롱챗
+1745285494|Prologue||프롤로그
+1745285495|Live My Life||리브마이라이프
+1745285496|목소리|Melody|멜로디
+1754911638|Hot Mess||핫메스
+1754911759|Sun and Moon||썬앤문,선앤문
+1772223475|UP||업
+1772223477|Dopamine||도파민
+1772223479|Bored!||보어드
+1772223480|Spark||스파크
+1772644601|Whiplash||위플래시,위플래쉬
+1772644602|Kill It||킬잇
+1772644603|Flights, Not Feelings||플라이츠낫필링스,플라이츠낫필링즈
+1772644604|Pink Hoodie||핑크후디
+1772644605|Flowers||플라워스,플라워즈
+1772644606|Just Another Girl||저스트어나더걸
+1818322339|Dirty Work||더티워크,더티웤
+1823808607|Dark Arts||다크아츠,다크아트
+1832407119|Rich Man||리치맨
+1832407121|Drift||드리프트
+1832407123|Bubble||버블
+1832407124|Count On Me||카운트온미
+1832407125|Angel #48||엔젤48,엔젤사십팔,엔젤포티에잇,angel
+1832407126|To The Girls||투더걸스,투더걸즈
+1850395173|BLUE||블루
+1850395174|Ketchup And Lemonade||케찹앤레모네이드,케첩앤레모네이드,케찹앤드레모네이드
+1850395176|Tornado||토네이도
+1850395177|GOOD STUFF||굿스터프
+1878278841|Keychain||키체인
+1880543779|ATTITUDE||애티튜드,에티튜드
+1893599772|WDA (Whole Different Animal)||더블유디에이,홀디퍼런트애니멀,wda,whole different animal
+1893599773|LEMONADE||레모네이드
+1893599774|SHAKIN'||쉐이킨,셰이킨,shaking,쉐이킹
+1893599775|Can't Help Myself||캔트헬프마이셀프,캔헬프마이셀프
+1893599776|Camouflage||카모플라주,카모플라쥬,캐머플라주
+1893599777|Bite||바이트
+1893599778|Switchblade||스위치블레이드
+1893599779|Roll||롤
+1893599780|My Plan||마이플랜
+1893599781|'Til We Die||틸위다이,until we die,till we die
+6790439171|KISS N TELL||키스앤텔,키스엔텔,kiss and tell
+6790439172|Orbit Pop||오빗팝,오르빗팝
+6790439173|Fangirl||팬걸
+6790439176|Done with Rules||던위드룰스,던위드룰즈,던윗룰스
+6790439178|In Halo||인헤일로,인할로
+6797481677|Serenade||세레나데,세레네이드
+6797481678|Lollipop||롤리팝
+6808550172|16 Bit||식스틴비트,십육비트,16비트,sixteen bit
+6808550173|Saddle Up||새들업,세들업
+6808550178|BYEB4HELLO||바이비포헬로,바이비포헬로우,bye before hello
+6808550180|I Love You But I Gotta Let You Go||아이러브유벗아이가라렛유고,아이러브유벗아이갓타렛유고
+6828911531|Santa Baby||산타베이비
+`;
+const SONGS = SONG_TEXT.trim().split('\n').map(l => { const [id, title, en, alt = ''] = l.split('|'); return { id, title, en, alt: alt.split(',') }; });
+const BY = new Map(SONGS.map(s => [s.id, s]));
+
+
+/*JUDGE*/
+/* ===== 제목 채점: 띄어쓰기·대소문자·기호를 무시하고 작은 오타는 봐준다 ===== */
+const HAN = /[가-힣ㄱ-ㅎ]/;
+const enKey = s => s.normalize('NFC').toLowerCase().replace(/&|\+/g, 'and').replace(/[^a-z0-9]/g, '');
+/* 한글은 자모로 풀고, 비슷하게 들리는 소리(ㅐ/ㅔ, ㅅ/ㅆ, 받침 ㅅ/ㅌ 등)를 하나로 합쳐서 비교 */
+const FOLD = [[/[\u1162\u1164\u1168]/g, '\u1166'], [/[\u116B\u1170]/g, '\u116C'], [/\u1163/g, '\u1161'], [/\u1167/g, '\u1165'], [/\u116D/g, '\u1169'], [/\u1172/g, '\u116E'], [/[\u11AE\u11BB\u11BD\u11BE\u11C0]/g, '\u11BA'], [/\u11C1/g, '\u11B8'], [/[\u11BF\u11A9]/g, '\u11A8'], [/\u1101/g, '\u1100'], [/\u1104/g, '\u1103'], [/\u1108/g, '\u1107'], [/\u110A/g, '\u1109'], [/\u110D/g, '\u110C']];
+const koRaw = s => s.normalize('NFC').toLowerCase().replace(/[^가-힣ㄱ-ㅎa-z0-9]/g, '');
+const koKey = s => FOLD.reduce((t, [a, b]) => t.replace(a, b), koRaw(s).normalize('NFD'));
+for (const s of SONGS) { const all = [s.title, s.en, ...s.alt].filter(Boolean); s.keys = all.filter(a => !HAN.test(a)).map(enKey).filter(Boolean); s.raw = all.filter(a => HAN.test(a)).map(koRaw); s.ko = s.raw.map(koKey); }
+function dist(a, b) {
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; }
+  return p[b.length];
+}
+const slackEn = n => n < 6 ? 0 : n < 10 ? 1 : 2, slackKo = n => n < 6 ? 0 : n < 9 ? 1 : n < 14 ? 2 : 3;
+function judge(text, song) {
+  const ko = HAN.test(text), x = ko ? koKey(text) : enKey(text), raw = ko ? koRaw(text) : x;
+  if (!x) return false;
+  const exact = s => (ko ? s.raw : s.keys).includes(raw);
+  if (exact(song)) return true;
+  if (SONGS.some(s => s !== song && exact(s))) return false;
+  const score = s => Math.min(99, ...(ko ? s.ko : s.keys).map(k => { const d = dist(x, k); return d <= (ko ? slackKo : slackEn)(k.length) ? d : 99; }));
+  const mine = score(song);
+  return mine < 99 && SONGS.every(s => s === song || score(s) >= mine);
+}
+/*END*/
+
+/* ===== 저장 ===== */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('snow1s-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('snow1s-' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('snow1s-' + k); } catch {} }
+};
+const ALL = SONGS.length, HEARTS = 5, AUTO = 8;
+const SETS = {
+  kind: [['heart', '하트 5개'], ['count', '곡 수 정하기']],
+  n: [...[10, 30, 50, 70].map(x => [x, String(x)]), [ALL, '전체']],
+  level: [['easy', '보통', '보기 4개'], ['hard', '어려움', '제목 직접 쓰기']]
+};
+const LEVEL = { easy: { name: '보통' }, hard: { name: '어려움' } };
+for (const l of Object.values(LEVEL)) Object.assign(l, { dur: [1, 2, 4, 8], pts: [100, 70, 40, 20] });
+const pref = { kind: 'heart', n: 10, level: 'easy' };
+{ const saved = store.get('pref', {}); for (const k in SETS) if (SETS[k].some(o => o[0] === saved?.[k])) pref[k] = saved[k]; }
+
+/* ===== 음원: 애플 미리듣기 ===== */
+const META = new Map(), waiting = new Map();
+let jid = 0;
+const jsonp = url => new Promise((ok, no) => {
+  const n = 'mochiCb' + jid++, s = document.createElement('script');
+  const end = f => v => { clearTimeout(t); s.remove(); window[n] = () => {}; f(v); };
+  const t = setTimeout(end(no), 12000, new Error('net'));
+  window[n] = end(ok); s.onerror = () => end(no)(new Error('net')); s.src = url + '&callback=' + n; document.head.append(s);
+});
+const good = (u, host) => { try { const x = new URL(u); return x.protocol === 'https:' && host.test(x.hostname) ? u : ''; } catch { return ''; } };
+/* 곡 정보를 50곡씩 묶어서 받아 둔다 */
+function need(run, i) {
+  const id = run.q[i];
+  if (META.has(id)) return Promise.resolve();
+  if (waiting.has(id)) return waiting.get(id);
+  const ids = run.q.slice(i, i + 50).filter(x => !META.has(x) && !waiting.has(x));
+  const job = (async () => {
+    const r = await jsonp(`https://itunes.apple.com/lookup?id=${ids.join(',')}&country=KR`);
+    const got = new Map((r.results || []).map(x => [String(x.trackId), x]));
+    for (const x of ids) { const g = got.get(x), url = good(g?.previewUrl, /\.apple\.com$/); META.set(x, url ? { url, link: good(g.trackViewUrl, /(^|\.)apple\.com$/) } : null); }
+  })().finally(() => ids.forEach(x => waiting.delete(x)));
+  job.catch(() => {}); ids.forEach(x => waiting.set(x, job));
+  return job;
+}
+async function sound(url) {
+  let r, raw; try { r = await fetch(url); if (!r.ok) return null; raw = await r.arrayBuffer(); } catch { throw new Error('net'); }
+  try { return await audio().decodeAudioData(raw); } catch { return null; }
+}
+const clips = new Map();
+function clip(run, i) {
+  const id = run.q[i];
+  if (!clips.has(id)) {
+    const p = (async () => {
+      await need(run, i); const m = META.get(id); if (!m) return null;
+      return sound(m.url);
+    })();
+    p.catch(() => clips.delete(id)); clips.set(id, p);
+  }
+  return clips.get(id);
+}
+let ac, src, raf = 0;
+const audio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
+function stop() { if (src) { src.onended = null; try { src.stop(); } catch {} src = null; } cancelAnimationFrame(raf); }
+function playClip(buf, offset, dur, vol, done) {
+  stop(); const a = audio(), s = a.createBufferSource(), g = a.createGain(), at = a.currentTime + .03;
+  dur = Math.min(dur, buf.duration - offset);
+  s.buffer = buf; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .01); g.gain.setValueAtTime(vol, at + dur - .02); g.gain.linearRampToValueAtTime(0, at + dur);
+  s.connect(g).connect(a.destination); s.start(at, offset, dur); src = s;
+  const bars = [...$('time').querySelectorAll('b')], edge = [0, 1, 2, 4, 8];
+  const tick = () => { const p = a.currentTime - at; bars.forEach((b, i) => b.style.width = 100 * Math.max(0, Math.min(1, (p - edge[i]) / (edge[i + 1] - edge[i]))) + '%'); raf = requestAnimationFrame(tick); };
+  tick(); s.onended = () => { stop(); done(); };
+}
+/* 조용한 도입부는 건너뛰고, 1초가 제대로 들리는 지점을 고른다 */
+function pickOffset(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, last = Math.max(0, buf.duration - 8.1);
+  const rms = (t, w) => { let s = 0, n = 0; for (let i = t * sr | 0; i < (t + w) * sr && i < d.length; i += 8, n++) s += d[i] * d[i]; return n ? Math.sqrt(s / n) : 0; };
+  const all = rms(0, buf.duration), ok = t => rms(t, 1) >= all * .3 && rms(t, .15) >= all * .12;
+  for (let k = 0; k < 20; k++) { const t = Math.random() * last; if (ok(t)) return t; }
+  for (let t = 0; t <= last; t += .05) if (ok(t)) return t;
+  return 0;
+}
+
+/* ===== 화면 ===== */
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const FLAVORS = ['beanie', 'santa', 'tophat', 'bow', 'flake'];
+let flavor = Math.random() * 5 | 0, mood = 'idle', run = null, buf = null, view = 'home', turn = 0;
+const face = f => { mood = f; $('mochi').className = f + ' ' + FLAVORS[flavor]; };
+const nextFlavor = () => { flavor = (flavor + 1 + Math.random() * 4 | 0) % 5; };
+const modeName = r => (r.kind === 'heart' ? '하트 모드' : r.n === ALL ? `전체 ${ALL}곡` : `${r.n}곡 모드`) + ' · ' + LEVEL[r.level].name;
+const bestKey = r => [r.kind, r.kind === 'heart' ? HEARTS : r.n, r.level].join('-');
+const right = r => r.log.filter(l => l[1] > 0).length;
+const save = () => store.set('run', run);
+function show(v) {
+  view = v; for (const s of ['home', 'play', 'end']) $(s).hidden = s !== v;
+  $('time').hidden = v !== 'play'; if (v !== 'play') { $('hudL').textContent = $('hudR').textContent = ''; $('hearts').hidden = true; }
+  if (v === 'home') drawHome(); scrollTo(0, 0);
+}
+function drawHome() {
+  face('idle'); $('hint').textContent = '무슨 노래인지 맞혀 봐요!';
+  for (const box of document.querySelectorAll('[data-set]')) for (const i of box.querySelectorAll('input')) i.checked = i.value === String(pref[box.dataset.set]);
+  $('nBox').hidden = pref.kind !== 'count';
+  const b = store.get('best', {})[bestKey(pref)], old = store.get('run', null);
+  $('best').textContent = b ? `최고 기록 ${b.right}곡 · ${b.score.toLocaleString()}점` : '아직 기록이 없어요';
+  $('resume').hidden = !old;
+  if (old) $('resumeSub').textContent = `${modeName(old)}, ${old.log.length}곡 했고 ${right(old)}곡 맞혔어요. 새로 시작하면 이 기록은 사라져요.`;
+}
+for (const box of document.querySelectorAll('[data-set]')) {
+  const k = box.dataset.set;
+  for (const [v, t, sub] of SETS[k]) {
+    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+    i.type = 'radio'; i.name = k; i.value = v; i.id = `${k}-${v}`; s.textContent = t; i.onchange = () => { pref[k] = v; store.set('pref', pref); drawHome(); };
+    l.append(i, s); if (sub) { const m = document.createElement('small'); m.textContent = sub; l.append(m); } box.append(l);
+  }
+}
+$('count').textContent = ALL;
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2.500 12 2.500 8.300 2.500 5.300 4.800 3.200 7.300 3.200c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.500 0 4.800 2.100 4.800 5.100 0 3.700-2.500 7.200-9.500 12.700z"/></svg>';
+function hud() {
+  const no = run.log.length + (run.cur && !run.cur.done ? 1 : 0);
+  $('hudL').textContent = run.kind === 'heart' ? `${no}번째` : `${no} / ${run.n}`;
+  $('hudR').textContent = run.score.toLocaleString() + '점';
+  const h = $('hearts'); h.hidden = run.kind !== 'heart';
+  if (!h.children.length) h.innerHTML = HEART.repeat(HEARTS);
+  [...h.children].forEach((s, i) => s.classList.toggle('off', i >= run.hearts)); h.setAttribute('aria-label', `남은 하트 ${run.hearts}개`);
+}
+const bars = n => { [...$('time').children].forEach((i, k) => { i.className = k <= n ? 'open' : ''; i.firstChild.style.width = 0; }); };
+
+/* ===== 게임 ===== */
+function start() {
+  audio(); const seen = new Set(store.get('seen', [])), ids = SONGS.map(s => s.id);
+  /* 아직 안 나온 곡을 먼저, 모자라면 나왔던 곡 */
+  const q = [...mix(ids.filter(i => !seen.has(i))), ...mix(ids.filter(i => seen.has(i)))];
+  run = { ...pref, q, at: 0, hearts: HEARTS, score: 0, log: [], cur: null };
+  clips.clear(); show('play'); ask();
+}
+function resume() {
+  const r = store.get('run', null); if (!r || !LEVEL[r.level]) return drawHome();
+  audio(); r.q = r.q.filter(i => BY.has(i)); run = r; clips.clear(); show('play');
+  if (run.cur?.done) ask(); else ask(true);
+}
+const over = () => run.at >= run.q.length && (!run.cur || run.cur.done) || (run.kind === 'heart' ? run.hearts <= 0 : run.log.length >= run.n);
+async function ask(again) {
+  stop(); buf = null; const me = ++turn, r = run;
+  if (over()) return finish();
+  if (!again || !run.cur) { run.cur = null; nextFlavor(); }
+  face('idle'); $('hint').textContent = '노래 준비 중'; $('ask').textContent = '무슨 노래일까요?';
+  for (const x of ['next', 'appeal', 'reveal', 'retry', 'more', 'giveup', 'form', 'keys']) $(x).hidden = true;
+  $('opts').replaceChildren(); bars(0); hud();
+  let i = run.cur ? run.at - 1 : run.at, b = null;
+  try {
+    while (i < r.q.length) { b = await clip(r, i); if (me !== turn) return; if (b) break; clips.delete(r.q[i]); r.cur = null; i++; r.at = i; }
+  } catch {
+    if (me !== turn) return;
+    $('ask').textContent = '노래를 못 불러왔어요'; $('hint').textContent = '인터넷 연결을 확인해 주세요'; face('nope'); $('retry').hidden = false; return;
+  }
+  if (!b) return finish();
+  buf = b; const id = r.q[i]; clips.delete(id);
+  if (!r.cur) {
+    r.at = i + 1;
+    const opts = r.level === 'easy' ? mix([id, ...mix(SONGS.filter(s => s.id !== id)).slice(0, 3).map(s => s.id)]) : null;
+    r.cur = { id, step: 0, tries: 0, off: pickOffset(b), opts, done: false };
+    const seen = new Set(store.get('seen', [])); seen.add(id); store.set('seen', seen.size >= ALL ? [] : [...seen]);
+  }
+  save();
+  if (r.at < r.q.length) { clip(r, r.at).catch(() => {}); need(r, Math.min(r.at + 10, r.q.length - 1)).catch(() => {}); }
+  hud(); bars(r.cur.step); draw(); listen();
+}
+/* 한글 제목 옆에 영어 제목을 작게 */
+function label(el, s) { el.textContent = s.title; if (s.en) { const e = document.createElement('small'); e.className = 'en'; e.textContent = s.en; el.append(' ', e); } }
+function draw() {
+  const c = run.cur, easy = run.level === 'easy';
+  if (easy) $('opts').replaceChildren(...c.opts.map(id => { const b = document.createElement('button'), s = document.createElement('span'); label(s, BY.get(id)); b.dataset.id = id; b.append(s); b.onclick = () => { if (!run.cur.done) settle(id === run.cur.id, b); }; return b; }));
+  else { $('form').hidden = false; $('word').value = ''; $('ask').textContent = c.tries ? '한 번 더 써 봐요' : '무슨 노래일까요?'; if (matchMedia('(hover:hover)').matches) $('word').focus({ preventScroll: true }); }
+  $('giveup').hidden = false; $('keys').hidden = false; $('keys').textContent = easy ? '키보드: 1~4 고르기, ↑ 다시 듣기, → 더 듣기' : '키보드: ↑ 다시 듣기, ↓ 더 듣기'; more();
+}
+function more() { const L = LEVEL[run.level], s = run.cur.step; $('more').hidden = s >= L.dur.length - 1; if (!$('more').hidden) $('more').textContent = `${L.dur[s + 1]}초까지 듣기 (맞히면 ${L.pts[s + 1]}점)`; }
+function listen() {
+  if (!buf || !run?.cur) return; const c = run.cur, me = turn;
+  if (!c.done) { face('sing'); $('hint').textContent = '♪'; }
+  playClip(buf, c.off, c.done ? AUTO : LEVEL[run.level].dur[c.step], .95, () => { if (me === turn && !c.done) { face('idle'); $('hint').textContent = '나를 누르면 다시 들려줘요'; } });
+}
+function longer() { const c = run?.cur; if (!buf || !c || c.done || c.step >= LEVEL[run.level].dur.length - 1) return; c.step++; save(); bars(c.step); more(); listen(); if (run.level !== 'easy' && matchMedia('(hover:hover)').matches) $('word').focus({ preventScroll: true }); }
+function submit() {
+  const c = run?.cur, w = $('word').value.trim(); if (!c || c.done || !w) return;
+  if (judge(w, BY.get(c.id))) return settle(true);
+  c.tries++; save();
+  if (c.tries >= 2) return settle(false);
+  $('ask').textContent = '땡! 한 번 더 써 봐요'; stop(); bars(c.step); face('nope'); $('hint').textContent = '기회가 한 번 남았어요'; $('word').select();
+}
+function settle(ok, btn) {
+  const c = run.cur, L = LEVEL[run.level], s = BY.get(c.id); c.done = true;
+  const pts = ok ? L.pts[c.step] : 0; run.score += pts; run.log.push([c.id, pts, L.dur[c.step]]);
+  if (!ok && run.kind === 'heart') run.hearts--;
+  save(); hud();
+  for (const b of $('opts').children) { b.disabled = true; b.className = b.dataset.id === c.id ? 'ok' : b === btn ? 'no' : 'dim'; }
+  $('form').hidden = $('more').hidden = $('giveup').hidden = $('keys').hidden = true;
+  $('ask').textContent = ok ? `딩동댕! ${pts}점` : '아쉬워요!'; face(ok ? 'yay' : 'nope');
+  $('hint').textContent = ok ? '잘했어요!' : run.kind === 'heart' ? (run.hearts ? `하트가 ${run.hearts}개 남았어요` : '하트를 다 썼어요') : '다음엔 맞힐 거예요';
+  label($('rTitle'), s); const link = META.get(c.id)?.link; $('rLink').hidden = !link; if (link) $('rLink').href = link; $('rLabel').hidden = $('rTitle').hidden = run.level === 'easy'; $('reveal').classList.toggle('slim', run.level === 'easy'); $('reveal').hidden = run.level === 'easy' && !link;
+  $('appeal').hidden = ok || !c.tries;
+  $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').hidden = false; $('next').focus({ preventScroll: true });
+  bars(3); listen();
+}
+function appeal() {
+  const c = run.cur, L = LEVEL[run.level], l = run.log.at(-1); if (!c?.done || l[1]) return;
+  l[1] = L.pts[c.step]; run.score += l[1]; if (run.kind === 'heart') run.hearts++;
+  save(); hud(); face('yay'); $('ask').textContent = `정답으로 바꿨어요! ${l[1]}점`; $('hint').textContent = '몰라봐서 미안해요'; $('appeal').hidden = true; $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').focus({ preventScroll: true });
+}
+function finish(early) {
+  stop(); turn++; buf = null; const r = run; store.del('run');
+  if (!r.log.length) return show('home');
+  const got = right(r), all = store.get('best', {}), k = bestKey(r), old = all[k];
+  const counts = r.kind === 'heart' || !early, rec = counts && got > 0 && (!old || (r.kind === 'heart' ? got > old.right || got === old.right && r.score > old.score : r.score > old.score));
+  if (rec) { all[k] = { right: got, score: r.score }; store.set('best', all); }
+  show('end'); const p = got / r.log.length, clear = r.kind === 'heart' && r.hearts > 0 && !early;
+  face(p >= .5 || rec ? 'yay' : 'idle'); $('hint').textContent = rec ? '최고 기록이에요!' : '한 판 더 할까요?';
+  $('endTitle').textContent = clear ? '올클리어! 전곡을 다 돌았어요' : r.kind === 'heart' ? `${got}곡 맞혔어요!` : p === 1 ? '전부 맞혔어요!' : p >= .7 ? '귀가 정말 밝네요!' : p >= .4 ? '꽤 잘 맞혔어요!' : '다음엔 더 들릴 거예요';
+  $('total').textContent = r.score.toLocaleString() + '점';
+  $('endSub').textContent = `${modeName(r)}. ${r.log.length}곡 중 ${got}곡을 맞혔고, 그중 ${r.log.filter(l => l[1] === 100).length}곡은 1초 만에 맞혔어요.` + (early && r.kind === 'count' ? ' 중간에 그만둔 판은 최고 기록에 넣지 않아요.' : '');
+  const miss = r.log.filter(l => !l[1]); $('missTitle').textContent = miss.length ? `놓친 노래 ${miss.length}곡` : '놓친 노래가 없어요!';
+  $('miss').replaceChildren(...miss.map(([id]) => { const li = document.createElement('li'), s = document.createElement('span'); label(s, BY.get(id)); li.append(s); const link = META.get(id)?.link; if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '듣기'; a.setAttribute('aria-label', BY.get(id).title + ' Apple Music에서 듣기'); li.append(a); } return li; }));
+  $('copy').textContent = '결과 복사'; $('endTitle').focus({ preventScroll: true });
+}
+
+/* ===== 버튼과 키보드 ===== */
+$('start').onclick = start; $('resume').onclick = resume;
+$('more').onclick = longer; $('next').onclick = () => ask(); $('retry').onclick = () => ask(!!run.cur); $('appeal').onclick = appeal;
+$('giveup').onclick = () => { if (run?.cur && !run.cur.done && buf) settle(false); };
+$('later').onclick = () => { stop(); turn++; if (run.cur?.done && over()) return finish(); if (run.log.length || run.cur) save(); show('home'); };
+$('quit').onclick = () => finish(!(run.cur?.done && over()));
+$('again').onclick = () => { for (const k in SETS) pref[k] = run[k]; start(); };
+$('toHome').onclick = () => show('home');
+$('form').onsubmit = e => { e.preventDefault(); submit(); };
+$('mochi').onclick = () => { if (view === 'play') listen(); else { const was = mood; nextFlavor(); face(was); } };
+$('copy').onclick = async () => {
+  const r = run, t = `에스파 1초 듣고 맞히기 · ${modeName(r)}\n${r.log.length}곡 중 ${right(r)}곡 정답, ${r.score.toLocaleString()}점` + (location.protocol === 'https:' ? '\n' + location.origin + location.pathname : '');
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = '복사했어요'; } catch { $('copy').textContent = '복사가 막혀 있어요'; }
+};
+addEventListener('keydown', e => {
+  if (view !== 'play' || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = e.target.id === 'word';
+  if (e.key === 'ArrowUp') { e.preventDefault(); listen(); }
+  else if (e.key === 'ArrowDown' && typing || e.key === 'ArrowRight' && !typing) { e.preventDefault(); longer(); }
+  else if (!typing && /^[1-4]$/.test(e.key)) $('opts').children[e.key - 1]?.click();
+});
+{ const o = store.get('run', null); if (o && (!LEVEL[o.level] || !(o.q || []).every(i => BY.has(i)))) store.del('run'); store.set('seen', store.get('seen', []).filter(i => BY.has(i))); }
+show('home');
+}
+</script>
+</body>
+</html>
