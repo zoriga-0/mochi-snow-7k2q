@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>태연·소녀시대 1초 듣고 맞히기</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#f9bccd,#5b2338);--hill:light-dark(#f193af,#803652);--bg:light-dark(#fff3f6,#24101a);--card:light-dark(#fddfe7,#45212f);--ink:light-dark(#4f1730,#ffe7ed);--hot:light-dark(#c0305d,#ff94b4);--onhot:light-dark(#fff,#3b0d1e);--deep:light-dark(#8c1d41,#bd5577)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto 1fr;word-break:keep-all}
+h1,h2,h3,button,legend,.jua{font-family:Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+h1,h2,h3,p,ul{margin:0;padding:0}h2:focus{outline:none}
+button{font-size:18px;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+a{color:var(--hot)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+small{font-size:14px}
+
+.stage{position:relative;background:var(--sky);color:var(--ink);overflow:hidden;display:grid;justify-items:center;align-content:center;padding:14px 16px 26px;isolation:isolate}
+.stage::after{content:"";position:absolute;z-index:-1;left:-20%;right:-20%;bottom:-170px;height:260px;border-radius:50%;background:var(--hill)}
+.hud{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;min-height:34px}
+#hearts{display:flex;gap:4px}#hearts svg{width:28px;height:28px;fill:var(--heart,var(--hot));transition:transform .3s,opacity .3s}
+#hearts svg.off{fill:none;stroke:var(--ink);stroke-width:2;opacity:.45;transform:scale(.8)}
+#mochi{width:min(56vw,29svh,260px);padding:0;border-radius:45%;transition:transform .12s}
+#mochi:active{transform:scale(1.05,.9)}
+#mochi svg{display:block;width:100%;overflow:visible}
+.body{transform-origin:110px 205px;animation:breathe 3.2s ease-in-out infinite}
+.sing .body{animation:bounce .42s ease-in-out infinite}.yay .body{animation:jump .5s ease-in-out 3}.nope .body{animation:shake .12s linear 5}
+@keyframes breathe{50%{transform:scale(1.02,.975)}}
+@keyframes bounce{50%{transform:scale(1.07,.9)}}
+@keyframes jump{40%{transform:translateY(-22px) scale(.95,1.06)}85%{transform:scale(1.08,.9)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.f,.t{display:none}.idle .f-idle,.sing .f-sing,.yay .f-yay,.nope .f-nope{display:block}
+.white{--m:#fffaf5;--w:#fff;--e:#f3dccb;--h:#c0305d;--p:#ff94b4}.white .t-white{display:block}
+.choco{--m:#a9714f;--w:#e2bd9c;--e:#84523a;--h:#f7a9bd;--p:#ffd6e0}.choco .t-choco{display:block}
+.cream{--m:#fbdcab;--w:#fff3dc;--e:#eab672;--h:#b5476f;--p:#f7a2ba}.cream .t-cream{display:block}
+.spot{--m:#fffaf5;--w:#fff;--e:#9a644a;--h:#6f8fd8;--p:#b9ccf7}.spot .t-spot{display:block}
+.gray{--m:#b5aebb;--w:#f4f0f6;--e:#8e8597;--h:#d8628a;--p:#ffbdd0}.gray .t-gray{display:block}
+.tail{transform-origin:158px 174px;animation:wag .7s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(16deg)}}
+.earL{transform-origin:54px 62px;transition:transform .2s}.earR{transform-origin:166px 62px;transition:transform .2s}
+.yay .earL,.sing .earL{transform:rotate(12deg)}.yay .earR,.sing .earR{transform:rotate(-12deg)}.nope .earL{transform:rotate(-7deg) scaleY(1.12)}.nope .earR{transform:rotate(7deg) scaleY(1.12)}.nope .tail{animation:none;transform:rotate(26deg)}
+.note{opacity:0}.sing .note{animation:float 1.3s ease-out infinite}.sing .n2{animation-delay:.4s}.sing .n3{animation-delay:.8s}
+@keyframes float{0%{opacity:0;transform:translateY(16px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+#hint{font-size:19px;text-align:center;margin-top:6px;min-height:30px}
+.time{display:grid;grid-template-columns:1fr 1fr 2fr 4fr;gap:5px;width:min(100%,360px);margin-top:6px}
+.time i{height:14px;border-radius:9px;background:var(--bg);opacity:.4;overflow:hidden}.time i.open{opacity:1}
+.time b{display:block;height:100%;width:0;background:var(--hot);border-radius:9px}
+
+main{padding:22px 18px 30px;display:grid;align-content:start;justify-items:center}
+main>section{width:100%;max-width:520px;display:grid;gap:14px}
+h1{font-size:clamp(32px,9vw,48px);line-height:1.05}h2{font-size:27px;line-height:1.15}h3{font-size:20px}
+.big{background:var(--hot);color:var(--onhot);border-radius:24px;padding:14px 20px;font-size:21px;box-shadow:0 6px 0 var(--deep);transition:transform .1s,box-shadow .1s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--deep)}.big:disabled{opacity:.45;cursor:default}
+.soft{background:var(--card);border-radius:22px;padding:10px 16px}
+.plain{text-decoration:underline;text-underline-offset:4px;padding:0 10px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}legend{font-size:17px;padding:0;margin-bottom:6px}
+.seg{display:flex;background:var(--card);border-radius:22px;padding:4px}
+.seg label{position:relative;flex:1;text-align:center;padding:8px 4px;border-radius:18px;cursor:pointer;line-height:1.25;display:grid;align-content:center;min-height:44px}
+.seg span{font:400 18px/1.25 Jua,"Apple SD Gothic Neo",sans-serif}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:checked){background:var(--hot);color:var(--onhot)}.seg label:has(:focus-visible){outline:3px solid var(--ink)}
+#resume{display:grid;gap:2px;text-align:left;background:var(--card);border-radius:24px;padding:14px 20px}#resume b{font-weight:400;font-size:21px}#resume span{font:15px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
+
+.opts{display:grid;gap:9px}
+.opts button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--card);border-radius:22px;padding:10px 18px;font-size:20px;min-height:54px;overflow-wrap:anywhere;transition:transform .1s}
+.opts button:not(:disabled):active{transform:scale(.97)}.opts button:disabled{cursor:default}
+.en{font:400 14px/1.3 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;opacity:.85;margin-left:4px}
+.opts .ok{background:var(--hot);color:var(--onhot)}.opts .no{text-decoration:line-through;outline:3px solid var(--ink);outline-offset:-3px}.opts .dim{opacity:.5}
+form{display:grid;grid-template-columns:1fr auto;gap:8px}
+#word{font:600 20px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;color:inherit;background:var(--card);border:3px solid var(--hot);border-radius:22px;padding:10px 16px;min-height:56px;width:100%}
+#word::placeholder{color:inherit;opacity:.6;font-weight:400}
+form .big{padding:10px 20px}
+.reveal{background:var(--card);border-radius:24px;padding:16px 20px;display:grid;gap:4px}.reveal.slim{background:none;padding:0;text-align:center}.reveal b{font:400 26px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;overflow-wrap:anywhere}
+#keys{text-align:center;opacity:.8}@media(hover:none){#keys{display:none}}
+#total{font-size:clamp(60px,17vw,92px);line-height:1;color:var(--hot)}
+#miss{list-style:none;display:grid;max-height:40svh;overflow-y:auto}#miss li{padding:8px 2px;border-bottom:2px solid var(--card);display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#miss a{flex:none}
+@media(min-width:900px){body{grid-template:1fr/1fr 1fr}.stage{padding-bottom:90px}#mochi{width:min(34vw,46svh,400px)}main{align-content:center;padding:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.petal i{position:absolute;top:-16px;background:light-dark(#fff,#ffb3c7);opacity:.55;border-radius:70% 0 70% 0;z-index:-1;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(320deg)}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+.dogs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dogs button{background:var(--card);border-radius:24px;padding:10px 4px 9px;display:grid;justify-items:center;gap:1px;line-height:1.2;transition:transform .1s}
+.dogs button:active{transform:scale(.95)}.dogs svg{width:min(82px,100%);display:block}.dogs small{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
+.dogs [aria-pressed=true]{--h:light-dark(#ffd3de,#a62a55);--p:light-dark(#ffa9c0,#d9517c);background:var(--hot);color:var(--onhot)}
+.dogs [aria-pressed=false]{--m:#e6dbe0;--w:#f5eff1;--e:#c9b8bf;--h:#b7a4ac;--p:#d6c7cd}
+.dogs .on,.dogs [aria-pressed=true] .off{display:none}.dogs [aria-pressed=true] .on{display:block}
+#pickMsg{font-size:15px;min-height:23px}
+</style>
+</head>
+<body>
+<section class="stage" aria-label="강아지">
+  <div class="petal" aria-hidden="true"><i style="left:43%;width:9px;height:9px;animation-duration:17s;animation-delay:-20s"></i><i style="left:8%;width:9px;height:9px;animation-duration:19s;animation-delay:-3s"></i><i style="left:48%;width:13px;height:13px;animation-duration:11s;animation-delay:-16s"></i><i style="left:29%;width:9px;height:9px;animation-duration:12s;animation-delay:-13s"></i><i style="left:55%;width:9px;height:9px;animation-duration:14s;animation-delay:-2s"></i><i style="left:72%;width:11px;height:11px;animation-duration:11s;animation-delay:-18s"></i><i style="left:17%;width:9px;height:9px;animation-duration:21s;animation-delay:-20s"></i><i style="left:76%;width:9px;height:9px;animation-duration:20s;animation-delay:-18s"></i><i style="left:52%;width:9px;height:9px;animation-duration:14s;animation-delay:-1s"></i><i style="left:73%;width:9px;height:9px;animation-duration:15s;animation-delay:-13s"></i><i style="left:20%;width:13px;height:13px;animation-duration:12s;animation-delay:-18s"></i><i style="left:41%;width:13px;height:13px;animation-duration:21s;animation-delay:-5s"></i></div>
+  <div class="hud jua"><span id="hudL"></span><span id="hearts" role="img" hidden></span><span id="hudR"></span></div>
+  <button id="mochi" class="idle" aria-label="노래 듣기">
+    <svg viewBox="0 0 220 215" aria-hidden="true">
+      <g fill="var(--hot)"><path class="note" d="M6 58v-30l20-6v28a8 7 0 1 1-5-6v-13l-10 3v24a8 7 0 1 1-5-6z"/><path class="note n2" d="M200 50v-32h5c2 9 14 10 9 22-1-7-5-9-9-9v19a8 7 0 1 1-5-6z"/><path class="note n3" d="M178 20v-26h4c2 8 12 9 8 19-1-6-5-8-8-8v15a7 6 0 1 1-4-5z"/></g>
+      <ellipse cx="110" cy="205" rx="66" ry="8" fill="#4f1730" opacity=".18"/>
+      <g class="body">
+        <path class="tail" d="M158 178q26-4 24-28-1-10-11-6-2 14-20 18z" fill="var(--e)"/>
+        <path d="M110 136c34 0 52 22 52 44 0 18-20 24-52 24s-52-6-52-24c0-22 18-44 52-44z" fill="var(--m)"/>
+        <ellipse cx="110" cy="178" rx="26" ry="22" fill="var(--w)"/>
+        <ellipse cx="84" cy="199" rx="16" ry="9" fill="var(--w)"/><ellipse cx="136" cy="199" rx="16" ry="9" fill="var(--w)"/>
+        <g stroke="#4f1730" stroke-width="2.500" stroke-linecap="round" opacity=".45"><path d="M80 197v5M88 197v5M132 197v5M140 197v5"/></g>
+        <path d="M110 34c42 0 68 28 68 60 0 36-28 52-68 52s-68-16-68-52c0-32 26-60 68-60z" fill="var(--m)"/>
+        <g class="t t-choco" fill="var(--e)"><circle cx="84" cy="40" r="17"/><circle cx="110" cy="30" r="20"/><circle cx="136" cy="40" r="17"/><circle cx="98" cy="50" r="13"/><circle cx="123" cy="50" r="13"/></g>
+        <path class="t t-spot" d="M118 66c14-8 38 0 42 18s-8 28-22 26-30-34-20-44z" fill="var(--e)"/>
+        <path class="t t-gray" d="M110 36c14 0 24 4 32 10-14 4-24 14-32 34-8-20-18-30-32-34 8-6 18-10 32-10z" fill="var(--w)"/>
+        <path d="M66 62c6-8 14-13 24-16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+        <path d="M70 143q40 16 80 0l2 9q-42 18-84 0z" fill="var(--h)"/><circle cx="110" cy="160" r="8" fill="#ffd46b"/><path d="M106 161h8" stroke="#8a5a12" stroke-width="2" stroke-linecap="round"/>
+        <path class="earL" d="M54 58C34 58 24 84 24 112c0 22 20 26 28 8 6-14 12-40 2-62z" fill="var(--e)"/><path class="earR" d="M166 58c20 0 30 26 30 54 0 22-20 26-28 8-6-14-12-40-2-62z" fill="var(--e)"/>
+        <path d="M42 84C44 42 74 20 110 20s66 22 68 64" fill="none" stroke="var(--h)" stroke-width="12" stroke-linecap="round"/>
+        <rect x="26" y="70" width="30" height="46" rx="15" fill="var(--p)"/><rect x="164" y="70" width="30" height="46" rx="15" fill="var(--p)"/>
+        <rect x="33" y="79" width="7" height="21" rx="3.500" fill="#fff" opacity=".55"/><rect x="171" y="79" width="7" height="21" rx="3.500" fill="#fff" opacity=".55"/>
+        <ellipse cx="110" cy="117" rx="28" ry="20" fill="var(--w)"/>
+        <ellipse cx="70" cy="114" rx="11" ry="7" fill="#ff9db6" opacity=".85"/><ellipse cx="150" cy="114" rx="11" ry="7" fill="#ff9db6" opacity=".85"/>
+        <path d="M101 104q9-6 18 0 1 8-9 11-10-3-9-11z" fill="#4f1730"/>
+        <g fill="none" stroke="#4f1730" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round">
+          <g class="f f-idle"><path d="M99 121q5 7 11 0q6 7 11 0"/><g fill="#4f1730" stroke="none"><ellipse cx="82" cy="94" rx="7.500" ry="9"/><ellipse cx="138" cy="94" rx="7.500" ry="9"/><g fill="#fff"><circle cx="85" cy="90" r="3"/><circle cx="141" cy="90" r="3"/></g></g></g>
+          <g class="f f-sing"><path d="M74 96q8-10 16 0M130 96q8-10 16 0"/><ellipse cx="110" cy="127" rx="9" ry="10" fill="#4f1730" stroke="none"/><ellipse cx="110" cy="132" rx="5.500" ry="3.500" fill="#ff7f9f" stroke="none"/></g>
+          <g class="f f-yay"><path d="M74 96q8-12 16 0M130 96q8-12 16 0"/><path d="M103 128h14v9a7 7 0 0 1-14 0z" fill="#ff7f9f" stroke="none"/><path d="M96 121q14 14 28 0"/></g>
+          <g class="f f-nope"><path d="M76 98q6-6 14-5M144 98q-6-6-14-5M100 127q10-8 20 0" /><g fill="#4f1730" stroke="none"><circle cx="83" cy="103" r="5"/><circle cx="137" cy="103" r="5"/></g><path d="M64 98q9 13 0 17q-9-4 0-17z" fill="#8fd0f2" stroke="none"/></g>
+        </g>
+      </g>
+    </svg>
+  </button>
+  <p id="hint" class="jua"></p>
+  <div class="time" id="time" hidden><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+</section>
+
+<main>
+  <section id="home">
+    <h1>1초 듣고 맞히기</h1>
+    <p>노래를 듣고 제목을 맞혀요. 빨리 맞힐수록 점수가 높아요.</p>
+    <button id="resume" hidden><b>이어하기</b><span id="resumeSub"></span></button>
+    <fieldset><legend>누구 노래로 할까요?</legend><div class="dogs" id="dogs"></div><p id="pickMsg" aria-live="polite"></p></fieldset>
+    <fieldset><legend>모드</legend><div class="seg" data-set="kind"></div></fieldset>
+    <fieldset id="nBox"><legend>곡 수</legend><div class="seg" data-set="n"></div></fieldset>
+    <fieldset><legend>난이도</legend><div class="seg" data-set="level"></div></fieldset>
+    <button class="big" id="start">시작하기</button>
+    <p id="best" class="jua" style="text-align:center"></p>
+    <small>팬이 만든 비공식 게임이에요. 미리듣기 음원은 Apple Music에서 불러와요. 소리가 안 나면 휴대폰 무음 모드를 꺼 주세요.</small>
+  </section>
+
+  <section id="play" hidden>
+    <h2 id="ask" tabindex="-1" aria-live="polite"></h2>
+    <div class="opts" id="opts"></div>
+    <form id="form" autocomplete="off"><input id="word" aria-label="노래 제목" placeholder="영어나 한글로 제목 쓰기" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="big">확인</button></form>
+    <div class="reveal" id="reveal" hidden><small id="rLabel">정답</small><b id="rTitle"></b><span id="rWho"></span><a id="rLink" target="_blank" rel="noopener noreferrer">Apple Music에서 듣기</a></div>
+    <button class="big" id="next" hidden></button>
+    <button class="soft" id="appeal" hidden>맞게 썼는데 틀렸대요</button>
+    <button class="soft" id="more"></button>
+    <button class="big" id="retry" hidden>다시 시도하기</button>
+    <div class="row"><button class="plain" id="giveup">모르겠어요</button><button class="plain" id="later">나중에 이어하기</button><button class="plain" id="quit">그만하기</button></div>
+    <small id="keys"></small>
+  </section>
+
+  <section id="end" hidden>
+    <h2 id="endTitle" tabindex="-1"></h2>
+    <p class="jua" id="total"></p>
+    <p id="endSub"></p>
+    <button class="big" id="again">한 판 더</button>
+    <div class="two"><button class="soft" id="copy">결과 복사</button><button class="soft" id="toHome">처음으로</button></div>
+    <h3 id="missTitle"></h3>
+    <ul id="miss"></ul>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ===== 곡 목록 =====
+   한 줄에 한 곡: 한국 애플뮤직 곡 번호|제목|영어 제목(제목이 한글일 때)|정답으로 인정할 다른 표기(쉼표로 구분)|가수
+   가수: t 태연, s 태티서, g 소녀시대, o 소녀시대-Oh!GG (소녀시대 버튼에 포함) */
+const SONG_TEXT = `
+1546590153|별처럼||like a star|t
+854877307|사랑해요||i love you|t
+420865070|달라||different|t
+1665296244|미치게 보고싶은||missing you like crazy|t
+854922000|가까이||closer|t
+619573544|그리고 하나||and one|t
+854923432|Bye||바이|t
+1046202717|I||아이|t
+1046202718|U R||유알,you are|t
+1046202719|쌍둥이자리||gemini,제미나이|t
+1046202720|스트레스||stress|t
+1046202721|먼저 말해줘||farewell|t
+1080296146|Rain||레인|t
+1080296170|비밀||secret|t
+1767762751|제주도의 푸른 밤||제주도의푸른밤|t
+1127321304|Starlight||스타라이트|t
+1127321299|Why||와이|t
+1127321954|Fashion||패션|t
+1127321309|Hands on Me||핸즈온미|t
+1127321310|Up & Down||업앤다운,업앤드다운|t
+1127321953|Good Thing||굿띵,굿씽|t
+1127321955|Night||나이트|t
+1605889726|All With You||올위드유|t
+1222459077|11:11||일레븐일레븐,십일십일,열한시십일분|t
+1209885620|Fine||파인|t
+1222459068|Cover Up||커버업|t
+1222459069|날개||feel so fine|t
+1222459070|I Got Love||아이갓러브|t
+1222459071|I'm OK||아임오케이,im okay|t
+1222459072|Time Lapse||타임랩스|t
+1222459073|Sweet Love||스윗러브,스위트러브|t
+1222459074|When I Was Young||웬아이워즈영|t
+1222459076|Lonely Night||론리나이트|t
+1222459078|수채화||love in color|t
+1222459079|Fire||파이어|t
+1222459080|Eraser||이레이저|t
+1222459066|Make Me Love You||메이크미러브유|t
+1222459075|I Blame On You||아이블레임온유|t
+1222459081|Curtain Call||커튼콜|t
+1301949257|Rescue Me||레스큐미|t
+1323945029|The Magic of Christmas Time||더매직오브크리스마스타임|t
+1323945030|This Christmas||디스크리스마스|t
+1323945031|Let It Snow||렛잇스노우,렛잇스노|t
+1323945032|Candy Cane||캔디케인|t
+1323945033|Christmas without You||크리스마스위드아웃유|t
+1323945034|쉿||shhhh,shh|t
+1323945035|겨울나무||겨울나무|t
+1399532415|Something New||썸띵뉴,섬싱뉴|t
+1399532416|저녁의 이유||all night long,올나잇롱|t
+1399532417|바람 바람 바람||baram x 3,바람바람바람|t
+1399532418|너의 생일||one day|t
+1399532419|Circus||서커스|t
+1404306849|Stay||스테이|t
+1404306850|I'm The Greatest||아임더그레이티스트|t
+1423599806|Page 0||페이지0,페이지영,페이지제로,page zero|t
+1854677096|사계||four seasons,포시즌스,포시즌즈|t
+1457283868|Blue||블루|t
+1462270131|VOICE||보이스|t
+1462270133|I Found You||아이파운드유|t
+1462270558|HORIZON||호라이즌|t
+1462270565|Vanilla||바닐라|t
+1462270568|TURNT AND BURNT||턴트앤번트|t
+1462270571|SIGNAL||시그널|t
+1500394822|춘천가는 기차||a train to chuncheon|t
+1804658810|그대라는 시||a poem titled you,all about you|t
+1484919751|Here I Am||히어아이엠|t
+1484919752|불티||spark,스파크|t
+1484919753|Find Me||파인드미|t
+1484919936|Love You Like Crazy||러브유라이크크레이지|t
+1484919937|하하하||lol|t
+1484919941|Better Babe||베터베이브,베러베이브|t
+1484919942|Wine||와인|t
+1484919943|Do You Love Me?||두유러브미|t
+1484919944|City Love||시티러브|t
+1484919949|Gravity||그래비티,그라비티|t
+1533408664|I Do||아이두|t
+1494441370|내게 들려주고 싶은 말||dear me,디어미|t
+1494441375|월식||my tragedy|t
+1494441378|너를 그리는 시간||drawing our moments|t
+1501652968|Happy||해피|t
+1804674494|내일은 고백할게||내일은고백할게|t
+1533408655|#GirlsSpkOut||걸스스픽아웃,걸즈스픽아웃,girls speak out|t
+1533408658|Worry Free Love||워리프리러브|t
+1533408663|Be Real||비리얼|t
+1533408665|Sorrow||소로우,쏘로우|t
+1543866180|What Do I Call You||왓두아이콜유|t
+1543866181|Playlist||플레이리스트|t
+1543866182|To the moon||투더문|t
+1543866184|들불||wildfire,와일드파이어|t
+1543866185|Galaxy||갤럭시|t
+1609050020|Weekend||위켄드|t
+1698510262|나의 작은 정원||little garden|t
+1609050008|Can't Control Myself||캔트컨트롤마이셀프,캔컨트롤마이셀프|t
+1609049613|INVU||아이앤비유,아이엔비유,인뷰,i envy you|t
+1609050007|그런 밤||some nights|t
+1609050009|Set Myself On Fire||셋마이셀프온파이어|t
+1609050011|어른아이||toddler|t
+1609050013|Siren||사이렌,세이렌|t
+1609050014|Cold As Hell||콜드애즈헬,콜드애스헬|t
+1609050015|Timeless||타임리스|t
+1609050016|품||heart|t
+1609050017|No Love Again||노러브어게인,노러브어겐|t
+1609050018|You Better Not||유베터낫,유베러낫|t
+1609050021|Ending Credits||엔딩크레딧,엔딩크레딧츠,엔딩크레디츠|t
+1622743911|내 곁에||내곁에|t
+1646409904|너와 나 사이||너와나사이|t
+1792454119|혼자서 걸어요||혼자서걸어요|t
+1733420928|To. X||투엑스|t
+1717568643|Melt Away||멜트어웨이|t
+1717568644|Burn It Down||번잇다운|t
+1717568645|악몽||nightmare,나이트메어|t
+1717568646|All For Nothing||올포낫띵,올포나씽|t
+1717568647|Fabulous||패뷸러스,페뷸러스|t
+1721302254|꿈||dream|t
+1755142659|Heaven||헤븐|t
+1779015075|Letter To Myself||레터투마이셀프|t
+1779015076|Hot Mess||핫메스|t
+1779015077|Blue Eyes||블루아이즈,블루아이스|t
+1779015078|Strangers||스트레인저스,스트레인저즈|t
+1779015439|Blur||블러|t
+1779015441|Disaster||디재스터|t
+1854676985|인사||인사|t
+1893585858|조각||조각|t
+6783734896|만찬가||만찬가|t
+6835781901|Unspecial||언스페셜|t
+6835781902|In My Head||인마이헤드|t
+6835781904|No Rules||노룰스,노룰즈|t
+6835781905|Only Lover||온리러버|t
+6835781906|Floating||플로팅|t
+6835781908|Taxi||택시|t
+6835781909|WDYLM||더블유디와이엘엠,why dont you love me|t
+6835781910|Toothache||투스에이크,투쓰에이크|t
+6835781913|Cheers||치얼스,치어스|t
+6835781915|Hear Me Out||히어미아웃|t
+6835781917|Parachute||패러슈트,파라슈트|t
+6835781918|Nobody's Baby||노바디스베이비,노바디즈베이비|t
+1676821113|들리나요...||can you hear me,들리나요|t
+854886011|7989||칠구팔구,칠천구백팔십구|t
+1467484749|만약에||if|t
+841955994|숨소리||breath|t
+1370644046|사랑 그 한마디||love that one word|t
+905847802|Twinkle||트윙클|s
+905847803|Baby Steps||베이비스텝스,베이비스텝|s
+905847804|OMG (Oh My God)||오엠지,오마이갓,omg,oh my god|s
+905847805|Library||라이브러리|s
+905847806|안녕||good bye hello|s
+905847808|체크메이트||checkmate|s
+905847807|처음이었죠||love sick,러브식|s
+919008426|Holler||할라,홀러|s
+919008427|아드레날린||adrenaline|s
+919008428|내가 네게||whisper,위스퍼|s
+919008429|Stay||스테이|s
+919008430|Only U||온리유,only you|s
+919008431|Eyes||아이즈|s
+1064320559|Dear Santa||디어산타|s
+1064320560|I Like the Way||아이라이크더웨이|s
+1064320561|겨울을 닮은 너||winter story|s
+1064320562|Merry Christmas||메리크리스마스|s
+1064320563|첫눈처럼||첫눈처럼|s
+1435055380|몰랐니||lil touch,릴터치|o
+1435055891|쉼표||fermata,페르마타|o
+1601685193|Melody||멜로디|o
+854886013|다시 만난 세계||into the new world,다만세|g
+854927956|Beginning||비기닝|g
+854927957|소원||honey,허니,perfect for you|g
+854886002|소녀시대||girls generation,걸스제너레이션|g
+854886003|Ooh La-La!||울랄라,우라라|g
+854886004|Baby Baby||베이비베이비|g
+854886005|Complete||컴플리트|g
+854886006|Kissing You||키싱유|g
+854886007|Merry-Go-Round||메리고라운드|g
+854886008|그대를 부르면||그대를부르면|g
+854886009|Tinkerbell||팅커벨|g
+854911644|Gee||지|g
+854911649|힘 내!||way to go,웨이투고|g
+854911650|Dear Mom||디어맘|g
+854911651|Destiny||데스티니|g
+854911652|힘들어하는 연인들을 위해||lets talk about love|g
+854915055|소원을 말해봐 (Genie)||소원을말해봐,소원을말해봐지니,genie,tell me your wish,지니|g
+854915056|Etude||에튀드,에뛰드|g
+854915057|여자친구||girlfriend|g
+854915058|남자친구||boyfriend|g
+854915059|동화||my child|g
+854890818|Oh!||오|g
+854890821|Show! Show! Show!||쇼쇼쇼|g
+854890823|영원히 너와 꿈꾸고 싶다||forever|g
+854890843|카라멜 커피||캐러멜커피,caramel coffee|g
+854891885|별별별 ☆★☆||별별별,star star star|g
+854891887|좋은일만 생각하기||be happy|g
+854890647|뻔 & Fun||뻔앤펀,뻔뻔,sweet talking baby|g
+854890824|웃자||웃자|g
+854890825|화성인 바이러스||boys and girls|g
+854891886|무조건 해피엔딩||stick wit u|g
+854890817|Run Devil Run||런데빌런|g
+854890819|Echo||에코|g
+871021538|훗||hoot|g
+871021539|내 잘못이죠||mistake|g
+871021541|단짝||my best friend|g
+871021560|Wake Up||웨이크업|g
+871021583|첫눈에...||첫눈에,snowy wish|g
+1679266958|Say Yes||세이예스|g
+1679266959|Trick||트릭|g
+1679266963|Oscar||오스카|g
+1679266964|Top Secret||탑시크릿,톱시크릿|g
+1679266965|Lazy Girl (Dolce Far Niente)||레이지걸,lazy girl,dolce far niente|g
+1679267327|비타민||vitamin|g
+854929493|Visual Dreams||비주얼드림스,비쥬얼드림즈|g
+6850071235|I'm In Love With The HERO||아임인러브위드더히어로|g
+1761080992|BAD GIRL||배드걸|g
+6850070991|you-aholic||유어홀릭,유얼홀릭|g
+6850070994|Beautiful Stranger||뷰티풀스트레인저|g
+6850071236|Let It Rain||렛잇레인|g
+6850071238|THE GREAT ESCAPE||더그레이트이스케이프|g
+6850071240|BORN TO BE A LADY||본투비어레이디|g
+1679266956|The Boys||더보이즈,더보이스|g
+1679266957|텔레파시||telepathy|g
+1679266962|My J||마이제이|g
+1679267326|제자리걸음||sunflower|g
+1679266961|봄날||how great is your love|g
+1761080993|Time Machine||타임머신|g
+6850071763|PAPARAZZI||파파라치|g
+6850071762|ALL MY LOVE IS FOR YOU||올마이러브이즈포유|g
+1760714907|BEEP BEEP||빕빕,삡삡|g
+6850071752|FLOWER POWER||플라워파워|g
+6850071753|Animal||애니멀|g
+6850071757|Reflection||리플렉션|g
+6850071759|T.O.P||티오피,탑|g
+6850071760|BOOMERANG||부메랑|g
+6850071756|I'm a Diamond||아임어다이아몬드|g
+6850071758|Stay Girls||스테이걸스,스테이걸즈|g
+6850071764|Girls & Peace||걸스앤피스,걸즈앤피스|g
+6850071765|Not Alone||낫얼론|g
+854930346|Dancing Queen||댄싱퀸|g
+905850558|I Got a Boy||아이갓어보이,아갓보|g
+905850560|Baby Maybe||베이비메이비|g
+905850561|말해봐||talk to me|g
+905850562|Promise||프라미스,프로미스|g
+905850563|Express 999||익스프레스999,익스프레스구구구|g
+905850564|유리아이||lost in love|g
+905850565|Look At Me||룩앳미|g
+905850566|XYZ||엑스와이지|g
+905850567|낭만길||romantic st,romantic street|g
+1760714906|LOVE&GIRLS||러브앤걸스,러브앤걸즈|g
+1760714905|GALAXY SUPERNOVA||갤럭시슈퍼노바|g
+1760714910|DO THE CATWALK||두더캣워크|g
+1760714908|My oh My||마이오마이|g
+1760714903|motorcycle||모터사이클|g
+1760714902|Gossip Girls||가십걸스,가십걸즈|g
+1760714904|FLYERS||플라이어스,플라이어즈|g
+1760714909|LIPS||립스|g
+1760714911|Karma Butterfly||카르마버터플라이|g
+1760714912|Linguafranc||링구아프랑크,링구아프랑카,lingua franca|g
+1760714913|Everyday Love||에브리데이러브|g
+826334540|Goodbye||굿바이|g
+826334541|유로파||europa|g
+826334542|Wait a Minute||웨잇어미닛,웨이트어미닛|g
+826334543|백허그||back hug|g
+826334551|Soul||소울|g
+1761081004|Indestructible||인디스트럭터블|g
+1031478991|PARTY||파티|g
+1031479028|Check||체크|g
+1031478989|Lion Heart||라이온하트|g
+1031478990|You Think||유띵크,유씽크|g
+1031478992|어떤 오후||one afternoon|g
+1031478993|Show Girls||쇼걸스,쇼걸즈|g
+1031478994|Fire Alarm||파이어알람|g
+1031479025|Talk Talk||톡톡,토크토크|g
+1031479026|Green Light||그린라이트|g
+1031479027|Paradise||파라다이스|g
+1031479029|Sign||사인,싸인|g
+1031479031|예감 Bump It||예감범프잇,예감,bump it,범프잇|g
+1140701793|Sailing (0805)||세일링,세일링0805,sailing|g
+1266602387|Girls Are Back||걸스아백,걸즈아백,걸스아빽|g
+1266602388|All Night||올나잇,올나이트|g
+1266602389|Holiday||홀리데이|g
+1266602390|Fan||팬|g
+1266602391|Only One||온리원|g
+1266602392|One Last Time||원라스트타임|g
+1266602400|Sweet Talk||스윗톡,스위트토크|g
+1266602401|Love Is Bitter||러브이즈비터|g
+1266602402|오랜 소원||its you|g
+1266602403|Light Up the Sky||라이트업더스카이|g
+1637554838|FOREVER 1||포에버원,포에버1,forever one|g
+1637554841|Lucky Like That||럭키라이크댓|g
+1637554842|Seventeen||세븐틴|g
+1637554844|Villain||빌런|g
+1637554845|You Better Run||유베터런,유베러런|g
+1637554966|Closer||클로저|g
+1637554967|Mood Lamp||무드램프|g
+1637554968|완벽한 장면||summer night|g
+1637554969|Freedom||프리덤|g
+1637554970|종이비행기||paper plane|g
+1467484752|작은배||작은배|g
+1676821125|사랑은 선율을 타고||day by day,데이바이데이|g
+1448823387|랄랄라||lalala|g
+845087143|Cheap Creeper||칩크리퍼|g
+6841723723|Something Special||썸띵스페셜,섬싱스페셜|g
+6841726019|Attimi||아띠미,아티미|g
+1792409057|열정||passion|g
+`;
+const SONGS = SONG_TEXT.trim().split('\n').map(l => { const [id, title, en, alt = '', g] = l.split('|'); return { id, title, en, alt: alt.split(','), g }; });
+const BY = new Map(SONGS.map(s => [s.id, s]));
+
+
+/*JUDGE*/
+/* ===== 제목 채점: 띄어쓰기·대소문자·기호를 무시하고 작은 오타는 봐준다 ===== */
+const HAN = /[가-힣ㄱ-ㅎ]/;
+const enKey = s => s.normalize('NFC').toLowerCase().replace(/&|\+/g, 'and').replace(/[^a-z0-9]/g, '');
+/* 한글은 자모로 풀고, 비슷하게 들리는 소리(ㅐ/ㅔ, ㅅ/ㅆ, 받침 ㅅ/ㅌ 등)를 하나로 합쳐서 비교 */
+const FOLD = [[/[\u1162\u1164\u1168]/g, '\u1166'], [/[\u116B\u1170]/g, '\u116C'], [/\u1163/g, '\u1161'], [/\u1167/g, '\u1165'], [/\u116D/g, '\u1169'], [/\u1172/g, '\u116E'], [/[\u11AE\u11BB\u11BD\u11BE\u11C0]/g, '\u11BA'], [/\u11C1/g, '\u11B8'], [/[\u11BF\u11A9]/g, '\u11A8'], [/\u1101/g, '\u1100'], [/\u1104/g, '\u1103'], [/\u1108/g, '\u1107'], [/\u110A/g, '\u1109'], [/\u110D/g, '\u110C']];
+const koRaw = s => s.normalize('NFC').toLowerCase().replace(/[^가-힣ㄱ-ㅎa-z0-9]/g, '');
+const koKey = s => FOLD.reduce((t, [a, b]) => t.replace(a, b), koRaw(s).normalize('NFD'));
+for (const s of SONGS) { const all = [s.title, s.en, ...s.alt].filter(Boolean); s.keys = all.filter(a => !HAN.test(a)).map(enKey).filter(Boolean); s.raw = all.filter(a => HAN.test(a)).map(koRaw); s.ko = s.raw.map(koKey); }
+function dist(a, b) {
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; }
+  return p[b.length];
+}
+const slackEn = n => n < 6 ? 0 : n < 10 ? 1 : 2, slackKo = n => n < 6 ? 0 : n < 9 ? 1 : n < 14 ? 2 : 3;
+function judge(text, song) {
+  const ko = HAN.test(text), x = ko ? koKey(text) : enKey(text), raw = ko ? koRaw(text) : x;
+  if (!x) return false;
+  const exact = s => (ko ? s.raw : s.keys).includes(raw);
+  if (exact(song)) return true;
+  if (SONGS.some(s => s !== song && exact(s))) return false;
+  const score = s => Math.min(99, ...(ko ? s.ko : s.keys).map(k => { const d = dist(x, k); return d <= (ko ? slackKo : slackEn)(k.length) ? d : 99; }));
+  const mine = score(song);
+  return mine < 99 && SONGS.every(s => s === song || score(s) >= mine);
+}
+/*END*/
+
+/* ===== 저장 ===== */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('puppy1s-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('puppy1s-' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('puppy1s-' + k); } catch {} }
+};
+const WHO = { t: '태연', s: '태티서', g: '소녀시대', o: '소녀시대-Oh!GG' };
+/* 켜고 끄는 버튼: 저장용 글자, 이름, 포함하는 가수, 강아지 */
+const GROUPS = [['t', '태연', 't', 'cream'], ['s', '태티서', 's', 'spot'], ['g', '소녀시대', 'go', 'white']];
+const poolOf = gs => { const on = GROUPS.filter(x => gs.includes(x[0])).map(x => x[2]).join(''); return SONGS.filter(s => on.includes(s.g)); };
+const HEARTS = 5, AUTO = 8;
+const SETS = {
+  kind: [['heart', '하트 5개'], ['count', '곡 수 정하기']],
+  n: [...[10, 50, 100, 150, 200].map(x => [x, String(x)]), ['all', '전체']],
+  level: [['easy', '보통', '보기 4개'], ['hard', '어려움', '제목 직접 쓰기']]
+};
+const LEVEL = { easy: { name: '보통' }, hard: { name: '어려움' } };
+for (const l of Object.values(LEVEL)) Object.assign(l, { dur: [1, 2, 4, 8], pts: [100, 70, 40, 20] });
+const pref = { kind: 'heart', n: 10, level: 'easy', groups: 'tsg' };
+{ const saved = store.get('pref', {}); for (const k in SETS) if (SETS[k].some(o => o[0] === saved?.[k])) pref[k] = saved[k]; if (/^t?s?g?$/.test(saved?.groups || '') && saved.groups) pref.groups = saved.groups; }
+
+/* ===== 음원: 애플 미리듣기 ===== */
+const META = new Map(), waiting = new Map();
+let jid = 0;
+const jsonp = url => new Promise((ok, no) => {
+  const n = 'mochiCb' + jid++, s = document.createElement('script');
+  const end = f => v => { clearTimeout(t); s.remove(); window[n] = () => {}; f(v); };
+  const t = setTimeout(end(no), 12000, new Error('net'));
+  window[n] = end(ok); s.onerror = () => end(no)(new Error('net')); s.src = url + '&callback=' + n; document.head.append(s);
+});
+const good = (u, host) => { try { const x = new URL(u); return x.protocol === 'https:' && host.test(x.hostname) ? u : ''; } catch { return ''; } };
+/* 곡 정보를 50곡씩 묶어서 받아 둔다 */
+function need(run, i) {
+  const id = run.q[i];
+  if (META.has(id)) return Promise.resolve();
+  if (waiting.has(id)) return waiting.get(id);
+  const ids = run.q.slice(i, i + 50).filter(x => !META.has(x) && !waiting.has(x));
+  const job = (async () => {
+    const r = await jsonp(`https://itunes.apple.com/lookup?id=${ids.join(',')}&country=KR`);
+    const got = new Map((r.results || []).map(x => [String(x.trackId), x]));
+    for (const x of ids) { const g = got.get(x), url = good(g?.previewUrl, /\.apple\.com$/); META.set(x, url ? { url, link: good(g.trackViewUrl, /(^|\.)apple\.com$/) } : null); }
+  })().finally(() => ids.forEach(x => waiting.delete(x)));
+  job.catch(() => {}); ids.forEach(x => waiting.set(x, job));
+  return job;
+}
+async function sound(url) {
+  let r, raw; try { r = await fetch(url); if (!r.ok) return null; raw = await r.arrayBuffer(); } catch { throw new Error('net'); }
+  try { return await audio().decodeAudioData(raw); } catch { return null; }
+}
+const clips = new Map();
+function clip(run, i) {
+  const id = run.q[i];
+  if (!clips.has(id)) {
+    const p = (async () => {
+      await need(run, i); const m = META.get(id); if (!m) return null;
+      return sound(m.url);
+    })();
+    p.catch(() => clips.delete(id)); clips.set(id, p);
+  }
+  return clips.get(id);
+}
+let ac, src, raf = 0;
+const audio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
+function stop() { if (src) { src.onended = null; try { src.stop(); } catch {} src = null; } cancelAnimationFrame(raf); }
+function playClip(buf, offset, dur, vol, done) {
+  stop(); const a = audio(), s = a.createBufferSource(), g = a.createGain(), at = a.currentTime + .03;
+  dur = Math.min(dur, buf.duration - offset);
+  s.buffer = buf; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .01); g.gain.setValueAtTime(vol, at + dur - .02); g.gain.linearRampToValueAtTime(0, at + dur);
+  s.connect(g).connect(a.destination); s.start(at, offset, dur); src = s;
+  const bars = [...$('time').querySelectorAll('b')], edge = [0, 1, 2, 4, 8];
+  const tick = () => { const p = a.currentTime - at; bars.forEach((b, i) => b.style.width = 100 * Math.max(0, Math.min(1, (p - edge[i]) / (edge[i + 1] - edge[i]))) + '%'); raf = requestAnimationFrame(tick); };
+  tick(); s.onended = () => { stop(); done(); };
+}
+/* 조용한 도입부는 건너뛰고, 1초가 제대로 들리는 지점을 고른다 */
+function pickOffset(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, last = Math.max(0, buf.duration - 8.1);
+  const rms = (t, w) => { let s = 0, n = 0; for (let i = t * sr | 0; i < (t + w) * sr && i < d.length; i += 8, n++) s += d[i] * d[i]; return n ? Math.sqrt(s / n) : 0; };
+  const all = rms(0, buf.duration), ok = t => rms(t, 1) >= all * .3 && rms(t, .15) >= all * .12;
+  for (let k = 0; k < 20; k++) { const t = Math.random() * last; if (ok(t)) return t; }
+  for (let t = 0; t <= last; t += .05) if (ok(t)) return t;
+  return 0;
+}
+
+/* ===== 화면 ===== */
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const FLAVORS = ['white', 'choco', 'cream', 'spot', 'gray'];
+let flavor = Math.random() * 5 | 0, mood = 'idle', run = null, buf = null, view = 'home', turn = 0;
+const face = f => { mood = f; $('mochi').className = f + ' ' + FLAVORS[flavor]; };
+const nextFlavor = () => { flavor = (flavor + 1 + Math.random() * 4 | 0) % 5; };
+const groupName = gs => gs === 'tsg' ? '전부' : GROUPS.filter(x => gs.includes(x[0])).map(x => x[1]).join(', ');
+const modeName = r => `${groupName(r.groups)} · ${r.kind === 'heart' ? '하트 모드' : r.all ? `전체 ${r.n}곡` : `${r.n}곡 모드`} · ${LEVEL[r.level].name}`;
+const bestKey = r => [r.groups, r.kind, r.kind === 'heart' ? HEARTS : r.all ? 'all' : r.n, r.level].join('-');
+const right = r => r.log.filter(l => l[1] > 0).length;
+const save = () => store.set('run', run);
+function show(v) {
+  view = v; for (const s of ['home', 'play', 'end']) $(s).hidden = s !== v;
+  $('time').hidden = v !== 'play'; if (v !== 'play') { $('hudL').textContent = $('hudR').textContent = ''; $('hearts').hidden = true; }
+  if (v === 'home') drawHome(); scrollTo(0, 0);
+}
+function drawHome() {
+  face('idle'); $('hint').textContent = '무슨 노래인지 맞혀 봐요!';
+  for (const box of document.querySelectorAll('[data-set]')) for (const i of box.querySelectorAll('input')) i.checked = i.value === String(pref[box.dataset.set]);
+  const size = poolOf(pref.groups).length, all = pref.n === 'all' || pref.n >= size;
+  for (const i of document.querySelectorAll('[data-set=n] input')) { i.closest('label').hidden = i.value !== 'all' && +i.value >= size; i.checked = i.value === (all ? 'all' : String(pref.n)); }
+  for (const b of $('dogs').children) b.setAttribute('aria-pressed', pref.groups.includes(b.dataset.g));
+  $('pickMsg').textContent = `${size}곡 중에서 랜덤으로 나와요.`;
+  $('nBox').hidden = pref.kind !== 'count';
+  const b = store.get('best', {})[bestKey({ ...pref, all })], old = store.get('run', null);
+  $('best').textContent = b ? `최고 기록 ${b.right}곡 · ${b.score.toLocaleString()}점` : '아직 기록이 없어요';
+  $('resume').hidden = !old;
+  if (old) $('resumeSub').textContent = `${modeName(old)}, ${old.log.length}곡 했고 ${right(old)}곡 맞혔어요. 새로 시작하면 이 기록은 사라져요.`;
+}
+for (const box of document.querySelectorAll('[data-set]')) {
+  const k = box.dataset.set;
+  for (const [v, t, sub] of SETS[k]) {
+    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+    i.type = 'radio'; i.name = k; i.value = v; i.id = `${k}-${v}`; s.textContent = t; i.onchange = () => { pref[k] = v; store.set('pref', pref); drawHome(); };
+    l.append(i, s); if (sub) { const m = document.createElement('small'); m.textContent = sub; l.append(m); } box.append(l);
+  }
+}
+const DOG = '<svg viewBox="16 12 188 142" aria-hidden="true"><path d="M110 34c42 0 68 28 68 60 0 36-28 52-68 52s-68-16-68-52c0-32 26-60 68-60z" fill="var(--m)"/><path class="t t-spot" d="M118 66c14-8 38 0 42 18s-8 28-22 26-30-34-20-44z" fill="var(--e)"/><path d="M54 58C34 58 24 84 24 112c0 22 20 26 28 8 6-14 12-40 2-62zM166 58c20 0 30 26 30 54 0 22-20 26-28 8-6-14-12-40-2-62z" fill="var(--e)"/><path d="M42 84C44 42 74 20 110 20s66 22 68 64" fill="none" stroke="var(--h)" stroke-width="12" stroke-linecap="round"/><rect x="26" y="70" width="30" height="46" rx="15" fill="var(--p)"/><rect x="164" y="70" width="30" height="46" rx="15" fill="var(--p)"/><ellipse cx="110" cy="117" rx="28" ry="20" fill="var(--w)"/><path d="M101 104q9-6 18 0 1 8-9 11-10-3-9-11z" fill="#4f1730"/><g class="on"><ellipse cx="70" cy="114" rx="11" ry="7" fill="#ff9db6"/><ellipse cx="150" cy="114" rx="11" ry="7" fill="#ff9db6"/><ellipse cx="82" cy="94" rx="7.500" ry="9" fill="#4f1730"/><ellipse cx="138" cy="94" rx="7.500" ry="9" fill="#4f1730"/><circle cx="85" cy="90" r="3" fill="#fff"/><circle cx="141" cy="90" r="3" fill="#fff"/><path d="M103 126h14v9a7 7 0 0 1-14 0z" fill="#ff7f9f"/><path d="M97 120q13 12 26 0" fill="none" stroke="#4f1730" stroke-width="5" stroke-linecap="round"/></g><g class="off" fill="none" stroke="#6d4f5b" stroke-width="5" stroke-linecap="round"><path d="M74 95q8 7 16 0M130 95q8 7 16 0M103 125h14"/></g></svg>';
+for (const [g, name, , dog] of GROUPS) {
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'dog-' + g; b.dataset.g = g; b.className = dog; b.innerHTML = DOG;
+  const s = document.createElement('span'), m = document.createElement('small'); s.textContent = name; m.textContent = poolOf(g).length + '곡'; b.append(s, m);
+  b.onclick = () => {
+    const next = GROUPS.map(x => x[0]).filter(x => x === g ? !pref.groups.includes(g) : pref.groups.includes(x)).join('');
+    if (!next) { $('pickMsg').textContent = '한 마리는 깨어 있어야 해요!'; return; }
+    pref.groups = next; store.set('pref', pref); drawHome();
+  };
+  $('dogs').append(b);
+}
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2.500 12 2.500 8.300 2.500 5.300 4.800 3.200 7.300 3.200c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.500 0 4.800 2.100 4.800 5.100 0 3.700-2.500 7.200-9.500 12.700z"/></svg>';
+function hud() {
+  const no = run.log.length + (run.cur && !run.cur.done ? 1 : 0);
+  $('hudL').textContent = run.kind === 'heart' ? `${no}번째` : `${no} / ${run.n}`;
+  $('hudR').textContent = run.score.toLocaleString() + '점';
+  const h = $('hearts'); h.hidden = run.kind !== 'heart';
+  if (!h.children.length) h.innerHTML = HEART.repeat(HEARTS);
+  [...h.children].forEach((s, i) => s.classList.toggle('off', i >= run.hearts)); h.setAttribute('aria-label', `남은 하트 ${run.hearts}개`);
+}
+const bars = n => { [...$('time').children].forEach((i, k) => { i.className = k <= n ? 'open' : ''; i.firstChild.style.width = 0; }); };
+
+/* ===== 게임 ===== */
+function start() {
+  audio(); const seen = new Set(store.get('seen', [])), pool = poolOf(pref.groups), ids = pool.map(s => s.id), all = pref.n === 'all' || pref.n >= pool.length;
+  /* 아직 안 나온 곡을 먼저, 모자라면 나왔던 곡 */
+  const q = [...mix(ids.filter(i => !seen.has(i))), ...mix(ids.filter(i => seen.has(i)))];
+  run = { ...pref, n: all ? pool.length : pref.n, all, q, at: 0, hearts: HEARTS, score: 0, log: [], cur: null };
+  clips.clear(); show('play'); ask();
+}
+function resume() {
+  const r = store.get('run', null); if (!r || !LEVEL[r.level]) return drawHome();
+  audio(); r.q = r.q.filter(i => BY.has(i)); run = r; clips.clear(); show('play');
+  if (run.cur?.done) ask(); else ask(true);
+}
+const over = () => run.at >= run.q.length && (!run.cur || run.cur.done) || (run.kind === 'heart' ? run.hearts <= 0 : run.log.length >= run.n);
+/* 보기는 켜 둔 가수 중에서만, 제목이 같은 곡(Stay 등)은 함께 나오지 않게 */
+function others(gs, id) {
+  const used = new Set([enKey(BY.get(id).title) || BY.get(id).title]), out = [];
+  for (const s of mix(poolOf(gs))) { const k = enKey(s.title) || s.title; if (!used.has(k)) { used.add(k); out.push(s.id); } if (out.length === 3) break; }
+  return out;
+}
+async function ask(again) {
+  stop(); buf = null; const me = ++turn, r = run;
+  if (over()) return finish();
+  if (!again || !run.cur) { run.cur = null; nextFlavor(); }
+  face('idle'); $('hint').textContent = '노래 준비 중'; $('ask').textContent = '무슨 노래일까요?';
+  for (const x of ['next', 'appeal', 'reveal', 'retry', 'more', 'giveup', 'form', 'keys']) $(x).hidden = true;
+  $('opts').replaceChildren(); bars(0); hud();
+  let i = run.cur ? run.at - 1 : run.at, b = null;
+  try {
+    while (i < r.q.length) { b = await clip(r, i); if (me !== turn) return; if (b) break; clips.delete(r.q[i]); r.cur = null; i++; r.at = i; }
+  } catch {
+    if (me !== turn) return;
+    $('ask').textContent = '노래를 못 불러왔어요'; $('hint').textContent = '인터넷 연결을 확인해 주세요'; face('nope'); $('retry').hidden = false; return;
+  }
+  if (!b) return finish();
+  buf = b; const id = r.q[i]; clips.delete(id);
+  if (!r.cur) {
+    r.at = i + 1;
+    const opts = r.level === 'easy' ? mix([id, ...others(r.groups, id)]) : null;
+    r.cur = { id, step: 0, tries: 0, off: pickOffset(b), opts, done: false };
+    const seen = new Set(store.get('seen', [])); seen.add(id); const mine = poolOf(r.groups).map(s => s.id); if (mine.every(i => seen.has(i))) mine.forEach(i => seen.delete(i)); store.set('seen', [...seen]);
+  }
+  save();
+  if (r.at < r.q.length) { clip(r, r.at).catch(() => {}); need(r, Math.min(r.at + 10, r.q.length - 1)).catch(() => {}); }
+  hud(); bars(r.cur.step); draw(); listen();
+}
+/* 한글 제목 옆에 영어 제목을 작게 */
+function label(el, s) { el.textContent = s.title; if (s.en) { const e = document.createElement('small'); e.className = 'en'; e.textContent = s.en; el.append(' ', e); } }
+function draw() {
+  const c = run.cur, easy = run.level === 'easy';
+  if (easy) $('opts').replaceChildren(...c.opts.map(id => { const b = document.createElement('button'), s = document.createElement('span'); label(s, BY.get(id)); b.dataset.id = id; b.append(s); b.onclick = () => { if (!run.cur.done) settle(id === run.cur.id, b); }; return b; }));
+  else { $('form').hidden = false; $('word').value = ''; $('ask').textContent = c.tries ? '한 번 더 써 봐요' : '무슨 노래일까요?'; if (matchMedia('(hover:hover)').matches) $('word').focus({ preventScroll: true }); }
+  $('giveup').hidden = false; $('keys').hidden = false; $('keys').textContent = easy ? '키보드: 1~4 고르기, ↑ 다시 듣기, → 더 듣기' : '키보드: ↑ 다시 듣기, ↓ 더 듣기'; more();
+}
+function more() { const L = LEVEL[run.level], s = run.cur.step; $('more').hidden = s >= L.dur.length - 1; if (!$('more').hidden) $('more').textContent = `${L.dur[s + 1]}초까지 듣기 (맞히면 ${L.pts[s + 1]}점)`; }
+function listen() {
+  if (!buf || !run?.cur) return; const c = run.cur, me = turn;
+  if (!c.done) { face('sing'); $('hint').textContent = '♪'; }
+  playClip(buf, c.off, c.done ? AUTO : LEVEL[run.level].dur[c.step], .95, () => { if (me === turn && !c.done) { face('idle'); $('hint').textContent = '나를 누르면 다시 들려줘요'; } });
+}
+function longer() { const c = run?.cur; if (!buf || !c || c.done || c.step >= LEVEL[run.level].dur.length - 1) return; c.step++; save(); bars(c.step); more(); listen(); if (run.level !== 'easy' && matchMedia('(hover:hover)').matches) $('word').focus({ preventScroll: true }); }
+function submit() {
+  const c = run?.cur, w = $('word').value.trim(); if (!c || c.done || !w) return;
+  if (judge(w, BY.get(c.id))) return settle(true);
+  c.tries++; save();
+  if (c.tries >= 2) return settle(false);
+  $('ask').textContent = '땡! 한 번 더 써 봐요'; stop(); bars(c.step); face('nope'); $('hint').textContent = '기회가 한 번 남았어요'; $('word').select();
+}
+function settle(ok, btn) {
+  const c = run.cur, L = LEVEL[run.level], s = BY.get(c.id); c.done = true;
+  const pts = ok ? L.pts[c.step] : 0; run.score += pts; run.log.push([c.id, pts, L.dur[c.step]]);
+  if (!ok && run.kind === 'heart') run.hearts--;
+  save(); hud();
+  for (const b of $('opts').children) { b.disabled = true; b.className = b.dataset.id === c.id ? 'ok' : b === btn ? 'no' : 'dim'; }
+  $('form').hidden = $('more').hidden = $('giveup').hidden = $('keys').hidden = true;
+  $('ask').textContent = ok ? `딩동댕! ${pts}점` : '아쉬워요!'; face(ok ? 'yay' : 'nope');
+  $('hint').textContent = ok ? '잘했어요!' : run.kind === 'heart' ? (run.hearts ? `하트가 ${run.hearts}개 남았어요` : '하트를 다 썼어요') : '다음엔 맞힐 거예요';
+  label($('rTitle'), s); $('rWho').textContent = WHO[s.g] + ' 노래예요'; const link = META.get(c.id)?.link; $('rLink').hidden = !link; if (link) $('rLink').href = link; $('rLabel').hidden = $('rTitle').hidden = run.level === 'easy'; $('reveal').classList.toggle('slim', run.level === 'easy'); $('reveal').hidden = false;
+  $('appeal').hidden = ok || !c.tries;
+  $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').hidden = false; $('next').focus({ preventScroll: true });
+  bars(3); listen();
+}
+function appeal() {
+  const c = run.cur, L = LEVEL[run.level], l = run.log.at(-1); if (!c?.done || l[1]) return;
+  l[1] = L.pts[c.step]; run.score += l[1]; run.fixed = (run.fixed || 0) + 1; if (run.kind === 'heart') run.hearts++;
+  save(); hud(); face('yay'); $('ask').textContent = `정답으로 바꿨어요! ${l[1]}점`; $('hint').textContent = '몰라봐서 미안해요'; $('appeal').hidden = true; $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').focus({ preventScroll: true });
+}
+function finish(early) {
+  stop(); turn++; buf = null; const r = run; store.del('run');
+  if (!r.log.length) return show('home');
+  /* 전곡을 다 돌면 남은 하트 하나당 500점 */
+  const clear = r.kind === 'heart' && r.hearts > 0 && !early, bonus = clear ? r.hearts * 500 : 0; r.score += bonus;
+  const got = right(r), all = store.get('best', {}), k = bestKey(r), old = all[k];
+  const counts = r.kind === 'heart' || !early, rec = counts && got > 0 && (!old || r.score > old.score || r.score === old.score && got > old.right);
+  if (rec) { all[k] = { right: got, score: r.score, hearts: clear ? r.hearts : 0, clear, fixed: r.fixed || 0 }; store.set('best', all); }
+  show('end'); const p = got / r.log.length;
+  face(p >= .5 || rec ? 'yay' : 'idle'); $('hint').textContent = rec ? '최고 기록이에요!' : '한 판 더 할까요?';
+  $('endTitle').textContent = clear ? '올클리어! 전곡을 다 돌았어요' : r.kind === 'heart' ? `${got}곡 맞혔어요!` : p === 1 ? '전부 맞혔어요!' : p >= .7 ? '귀가 정말 밝네요!' : p >= .4 ? '꽤 잘 맞혔어요!' : '다음엔 더 들릴 거예요';
+  $('total').textContent = r.score.toLocaleString() + '점';
+  $('endSub').textContent = `${modeName(r)}. ${r.log.length}곡 중 ${got}곡을 맞혔고, 그중 ${r.log.filter(l => l[1] === 100).length}곡은 1초 만에 맞혔어요.` + (bonus ? ` 남은 하트 ${r.hearts}개로 ${bonus.toLocaleString()}점을 더 받았어요!` : '') + (early && r.kind === 'count' ? ' 중간에 그만둔 판은 최고 기록에 넣지 않아요.' : '');
+  const miss = r.log.filter(l => !l[1]); $('missTitle').textContent = miss.length ? `놓친 노래 ${miss.length}곡` : '놓친 노래가 없어요!';
+  $('miss').replaceChildren(...miss.map(([id]) => { const li = document.createElement('li'), s = document.createElement('span'); label(s, BY.get(id)); li.append(s); const link = META.get(id)?.link; if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '듣기'; a.setAttribute('aria-label', BY.get(id).title + ' Apple Music에서 듣기'); li.append(a); } return li; }));
+  $('copy').textContent = '결과 복사'; $('endTitle').focus({ preventScroll: true });
+}
+
+/* ===== 버튼과 키보드 ===== */
+$('start').onclick = start; $('resume').onclick = resume;
+$('more').onclick = longer; $('next').onclick = () => ask(); $('retry').onclick = () => ask(!!run.cur); $('appeal').onclick = appeal;
+$('giveup').onclick = () => { if (run?.cur && !run.cur.done && buf) settle(false); };
+$('later').onclick = () => { stop(); turn++; if (run.cur?.done && over()) return finish(); if (run.log.length || run.cur) save(); show('home'); };
+$('quit').onclick = () => finish(!(run.cur?.done && over()));
+$('again').onclick = () => { for (const k in SETS) pref[k] = run[k]; if (run.all) pref.n = 'all'; pref.groups = run.groups; start(); };
+$('toHome').onclick = () => show('home');
+$('form').onsubmit = e => { e.preventDefault(); submit(); };
+$('mochi').onclick = () => { if (view === 'play') listen(); else { const was = mood; nextFlavor(); face(was); } };
+$('copy').onclick = async () => {
+  const r = run, t = `태연·소녀시대 1초 듣고 맞히기 · ${modeName(r)}\n${r.log.length}곡 중 ${right(r)}곡 정답, ${r.score.toLocaleString()}점` + (location.protocol === 'https:' ? '\n' + location.origin + location.pathname : '');
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = '복사했어요'; } catch { $('copy').textContent = '복사가 막혀 있어요'; }
+};
+addEventListener('keydown', e => {
+  if (view !== 'play' || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = e.target.id === 'word';
+  if (e.key === 'ArrowUp') { e.preventDefault(); listen(); }
+  else if (e.key === 'ArrowDown' && typing || e.key === 'ArrowRight' && !typing) { e.preventDefault(); longer(); }
+  else if (!typing && /^[1-4]$/.test(e.key)) $('opts').children[e.key - 1]?.click();
+});
+{ const o = store.get('run', null); if (o && (!LEVEL[o.level] || !o.groups || !(o.q || []).every(i => BY.has(i)))) store.del('run'); store.set('seen', store.get('seen', []).filter(i => BY.has(i))); }
+show('home');
+}
+</script>
+</body>
+</html>
