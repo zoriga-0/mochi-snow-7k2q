@@ -154,7 +154,7 @@ form .big{padding:10px 20px}
     <h2 id="ask" tabindex="-1" aria-live="polite"></h2>
     <div class="opts" id="opts"></div>
     <form id="form" autocomplete="off"><input id="word" aria-label="노래 제목" placeholder="영어나 한글로 제목 쓰기" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="big">확인</button></form>
-    <div class="reveal" id="reveal" hidden><small id="rLabel">정답</small><b id="rTitle"></b><span id="rWho"></span><a id="rLink" target="_blank" rel="noopener noreferrer">Apple Music에서 듣기</a></div>
+    <div class="reveal" id="reveal" hidden><small id="rLabel">정답</small><b id="rTitle"></b><a id="rLink" target="_blank" rel="noopener noreferrer">Apple Music에서 듣기</a></div>
     <button class="big" id="next" hidden></button>
     <button class="soft" id="appeal" hidden>맞게 썼는데 틀렸대요</button>
     <button class="soft" id="more"></button>
@@ -302,7 +302,6 @@ const store = {
   set(k, v) { try { localStorage.setItem('tiara1s-' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('tiara1s-' + k); } catch {} }
 };
-const WHO = { h: '티아라', t: '티아라', u: '티아라 N4' };
 /* 켜고 끄는 버튼: 저장용 글자, 이름, 포함하는 묶음, 고양이 */
 const GROUPS = [['h', '타이틀곡', 'h', 'cream'], ['t', '수록곡', 't', 'cheese'], ['c', '같이 부른 곡', 'c', 'calico'], ['u', '유닛 N4', 'u', 'gray']];
 const poolOf = gs => { const on = GROUPS.filter(x => gs.includes(x[0])).map(x => x[2]).join(''); return SONGS.filter(s => on.includes(s.g)); };
@@ -515,7 +514,7 @@ function settle(ok, btn) {
   $('form').hidden = $('more').hidden = $('giveup').hidden = $('keys').hidden = true;
   $('ask').textContent = ok ? `딩동댕! ${pts}점` : '아쉬워요!'; face(ok ? 'yay' : 'nope');
   $('hint').textContent = ok ? '잘했어요!' : run.kind === 'heart' ? (run.hearts ? `하트가 ${run.hearts}개 남았어요` : '하트를 다 썼어요') : '다음엔 맞힐 거예요';
-  label($('rTitle'), s); $('rWho').textContent = (s.who || WHO[s.g]) + ' 노래예요'; const link = META.get(c.id)?.link; $('rLink').hidden = !link; if (link) $('rLink').href = link; $('rLabel').hidden = $('rTitle').hidden = run.level === 'easy'; $('reveal').classList.toggle('slim', run.level === 'easy'); $('reveal').hidden = false;
+  label($('rTitle'), s); const link = META.get(c.id)?.link; $('rLink').hidden = !link; if (link) $('rLink').href = link; $('rLabel').hidden = $('rTitle').hidden = run.level === 'easy'; $('reveal').classList.toggle('slim', run.level === 'easy'); $('reveal').hidden = run.level === 'easy' && !link;
   $('appeal').hidden = ok || !c.tries;
   $('next').textContent = over() ? '결과 보기' : '다음 노래'; $('next').hidden = false; $('next').focus({ preventScroll: true });
   bars(3); listen();
